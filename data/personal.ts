@@ -42,7 +42,7 @@ export const personalInfo = {
     ],
     [
       "On the ML and AI side, I like knowing what’s going on underneath the tools. I wrote a ",
-      { text: "ReAct agent with zero dependencies", href: "/projects/miniagent" },
+      { text: "ReAct agent without a framework", href: "/projects/miniagent" },
       ", then ",
       { text: "rebuilt it in LangGraph", href: "/projects/agent-compare" },
       " and ran both on the same tasks to see what the framework really adds. Lately I’ve gone a level lower: I’m writing an ",
@@ -146,7 +146,7 @@ export const experiences: Experience[] = [
     duration: "Nov 2025 – Present",
     location: "Tempe, AZ",
     bullets: [
-      "Built a fault-tolerant ingestion pipeline that made 10,000+ SEC litigation releases queryable, using an async worker pool with SQLite checkpoint/resume to get through WAF blocking, captchas, and rate limits",
+      "Built a fault-tolerant ingestion pipeline that made 10,000+ SEC litigation releases queryable, using an async worker pool with SQLite checkpoint/resume to get through WAF blocking and rate limits",
       "Found a silent zero-citation bug in the extraction layer, which reported success while corrupting downstream data, and built a recovery layer to repair the affected records",
       "Turned unstructured filings into a 39-field knowledge graph linking legal actors, statutes, and enforcement outcomes, so multi-hop questions can be answered with a query",
       "Designed the NER annotation schema and curated the labeled dataset",

@@ -322,52 +322,56 @@ export const projects: Project[] = [
   {
     id: 3,
     slug: "urban-flood-risk",
-    title: "Geospatial Flood Risk Analytics",
+    title: "Flood Risk Prediction",
     description:
-      "Flood-risk prediction on 1.1M geospatial records from the Salt River Project. I benchmarked seven models, including Random Forest, XGBoost, LightGBM, and a neural network, with SMOTE balancing; the neural network did best, with an R² of 0.861. Feature engineering is kept separate from model selection, so the pipeline can be reused for other regions.",
-    summary: "Flood-risk prediction on Salt River Project data, benchmarking seven models with SMOTE balancing.",
-    stat: "R² = 0.861 on 1.1M records",
+      "A comparison of seven regression models that predict flood probability from 20 features, on 1.1M labelled rows from a Kaggle competition. A neural network did best, with an R² of 0.86. Plain linear regression came close at 0.84, ahead of every tree ensemble I tried.",
+    summary: "Compares seven regression models, from linear regression to a neural network, on a Kaggle flood dataset.",
+    stat: "R² = 0.86 on 1.1M records",
     featured: true,
-    keyNumbers: [{ value: "0.861", label: "R² (neural network)" }, { value: "1.1M", label: "geospatial records" }, { value: "7", label: "models benchmarked" }],
+    keyNumbers: [{ value: "0.86", label: "R² (neural network)" }, { value: "1.1M", label: "labelled rows" }, { value: "7", label: "models compared" }],
     tracks: ["ml"],
     techStack: ["Python", "XGBoost", "LightGBM", "Neural Networks"],
     githubLink: "https://github.com/SaurabhDusane/flood-risk-prediction",
-    highlights: ["An R² of 0.861 from a neural network, the best of seven models benchmarked with SMOTE balancing", "1.1M geospatial records from the Salt River Project", "Feature engineering kept separate from model selection, so the pipeline works for other regions"],
+    highlights: ["An R² of 0.86 from a neural network, the best of the seven models", "Linear regression reached 0.84, ahead of every tree ensemble", "Adding engineered features changed the scores by less than 1%"],
     year: 2025,
-    // Drafted from the facts in this entry. Review the wording; add the other
-    // three benchmarked models and any futureWork you want to mention.
+    // Every number here comes from the saved results in the repository
+    // (results/metrics/results.json and results/figures). Keep them in step.
     caseStudy: {
       problem:
-        "Flood risk depends on many geospatial signals at once, and the locations that matter most are a small minority of the data. The goal was a model that predicts risk well on Salt River Project (Arizona) data without being hard-wired to that one region.",
+        "Given 20 scores for things like monsoon intensity, drainage, deforestation and dam quality, how likely is a flood? The project compares seven models on that question, from linear regression to a neural network, to see how much the extra complexity is worth.",
       context: [
-        "1.1M geospatial records from the Salt River Project, Arizona",
-        "Imbalanced classes, handled with SMOTE balancing",
-        "Seven candidate models, including Random Forest, XGBoost, LightGBM, and a neural network",
+        "1,117,957 labelled rows and 20 numeric features from Kaggle’s Playground Series (Season 4, Episode 5)",
+        "The target is a probability between 0.285 and 0.725, so this is regression, not classification",
+        "The data is synthetic, so the scores say which model fits it best, not how well a real flood can be predicted",
+        "Final project for the Data Mining course (CSE 572) at Arizona State University",
       ],
       approach:
-        "I built the pipeline as region-agnostic scaffolding: feature engineering is decoupled from model selection, so the same features feed every model, and moving to a new region means new data rather than a new pipeline.\n\nWith the features fixed, I benchmarked seven models on the same SMOTE-balanced data. The neural network performed best, with an R² of 0.861.",
+        "Every model starts from the same 20 features and is scored on rows it didn’t see in training. The simple ones are linear regression and k-nearest neighbours. Next come four tree ensembles (random forest, gradient boosting, XGBoost and LightGBM), and then a neural network.\n\nI then ran the ensembles and the neural network again with engineered features added, to see whether better inputs would help more than a bigger model. They barely moved: the neural network went from 0.859 to 0.860, and random forest got slightly worse.",
       architecture: {
         mermaid: `flowchart LR
-  A[(1.1M geospatial records)] --> B[Feature engineering]
-  B --> C[SMOTE balancing]
-  C --> D[7-model benchmark]
-  D --> E[Neural network: R² 0.861]`,
+  A[(1.1M labelled rows)] --> B[Split and scale]
+  B --> C[20 original features]
+  B --> D[Engineered features]
+  C --> E[Train the models]
+  D --> E
+  E --> F[Score on held-out rows]`,
       },
       decisions: [
         {
-          title: "Keep features separate from models",
+          title: "Start with a linear baseline",
           detail:
-            "Decoupling feature engineering from model selection made the seven-model benchmark a like-for-like comparison, and means the pipeline can be pointed at another region’s data.",
+            "Linear regression trained in about two seconds and reached 0.84, ahead of every tree ensemble in every saved run (the best was LightGBM, at 0.83). It puts the neural network’s 0.86 in proportion: better, but not by much.",
         },
         {
-          title: "Balance the data before comparing models",
+          title: "Train the slowest models on a sample",
           detail:
-            "Training every candidate on the same SMOTE-balanced data keeps the comparison about the models, not about how each one copes with class imbalance.",
+            "The script that reruns the comparison trains k-nearest neighbours on 50,000 rows and gradient boosting on 100,000, so it finishes in minutes. Those two scores aren’t a fair match for the rest, and the README says so.",
         },
       ],
       results: [
-        "An R² of 0.861 from the neural network, the best of seven models benchmarked",
-        "A region-agnostic pipeline that separates feature engineering from model selection",
+        "Neural network: R² of 0.86, the best of the seven",
+        "Linear regression: 0.84, ahead of all four tree ensembles",
+        "Adding engineered features changed the scores by less than 1%",
       ],
       futureWork: [],
     },
@@ -377,8 +381,8 @@ export const projects: Project[] = [
     slug: "sec-litigation-scraper",
     title: "SEC Litigation Release Scraper",
     description:
-      "A fault-tolerant scraper that makes 10,000+ SEC litigation releases queryable. An async worker pool with SQLite checkpoint/resume keeps collection going through WAF blocks, captchas, and rate limits. It runs on ASU’s Sol HPC cluster via SLURM.",
-    summary: "A fault-tolerant scraper that makes SEC litigation releases queryable, built to survive WAF blocks, captchas and rate limits.",
+      "A fault-tolerant scraper that makes 10,000+ SEC litigation releases queryable. An async worker pool with SQLite checkpoint/resume keeps collection going through WAF blocks and rate limits. It runs on ASU’s Sol HPC cluster via SLURM.",
+    summary: "A fault-tolerant scraper that makes SEC litigation releases queryable, built to survive WAF blocks and rate limits.",
     stat: "10,000+ filings, run on ASU’s Sol HPC",
     featured: true,
     keyNumbers: [{ value: "10,000+", label: "litigation releases" }, { value: "39", label: "fields in the knowledge graph" }],
@@ -393,7 +397,7 @@ export const projects: Project[] = [
         "SEC litigation releases are published as thousands of separate pages of unstructured legal text. To study enforcement patterns (who was charged, under which statutes, and with what outcome), the research project needed every release collected reliably and turned into structured, queryable data.",
       context: [
         "10,000+ litigation releases to collect from the SEC website",
-        "A site that resists automated access with WAF blocking, captchas, and rate limits",
+        "A site that resists automated access with WAF blocking and rate limits",
         "Long-running jobs on ASU’s Sol HPC cluster, scheduled through SLURM",
         "Downstream research depends on the data being correct, not just present",
       ],
