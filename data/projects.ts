@@ -565,8 +565,8 @@ export const projects: Project[] = [
     githubLink: "https://github.com/SaurabhDusane/servicehub-rails",
     keyNumbers: [{ value: "3", label: "roles: customer, provider, admin" }, { value: "1", label: "active booking per slot, guaranteed" }, { value: "3", label: "background jobs on a schedule" }],
     year: 2026,
-    // Written from the code at 46bedc0. Its test suite doesn't run as
-    // published, so the page doesn't claim passing tests.
+    // Written from the code at 46bedc0, plus the branch that repairs its tests
+    // (29 pass). Merge that one before this page goes live.
     caseStudy: {
       problem:
         "Two people look at the same free slot and press “book” at the same moment. If the app checks first and saves second, both checks can pass and both bookings go through. It’s easy to miss, because it never happens when one person is testing.",
@@ -607,9 +607,10 @@ export const projects: Project[] = [
       ],
       results: [
         "Search, booking, payment, reviews and an admin area in one app",
+        "29 tests, including one that skips the app’s own check to prove the database rule holds",
         "A Docker setup with sample accounts for trying it locally",
       ],
-      futureWork: ["Repair the test suite and run it on every change", "Put up a hosted demo"],
+      futureWork: ["Put up a hosted demo"],
     },
   },
   {
