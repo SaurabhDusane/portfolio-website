@@ -324,8 +324,8 @@ export const projects: Project[] = [
     slug: "urban-flood-risk",
     title: "Flood Risk Prediction",
     description:
-      "A comparison of seven regression models that predict flood probability from 20 features, on 1.1M labelled rows from a Kaggle competition. A neural network did best, with an R² of 0.86. Plain linear regression came close at 0.84, ahead of every tree ensemble I tried.",
-    summary: "Compares seven regression models, from linear regression to a neural network, on a Kaggle flood dataset.",
+      "A comparison of seven regression models that predict flood probability from 20 features, on 1.1M labelled rows from a Kaggle competition. A neural network did best, with an R² of 0.86. Plain linear regression came close at 0.84, ahead of every tree ensemble we tried. Built by a team of three.",
+    summary: "A three-person project comparing seven regression models, from linear regression to a neural network, on a Kaggle flood dataset.",
     stat: "R² = 0.86 on 1.1M records",
     featured: true,
     keyNumbers: [{ value: "0.86", label: "R² (neural network)" }, { value: "1.1M", label: "labelled rows" }, { value: "7", label: "models compared" }],
@@ -343,10 +343,10 @@ export const projects: Project[] = [
         "1,117,957 labelled rows and 20 numeric features from Kaggle’s Playground Series (Season 4, Episode 5)",
         "The target is a probability between 0.285 and 0.725, so this is regression, not classification",
         "The data is synthetic, so the scores say which model fits it best, not how well a real flood can be predicted",
-        "Final project for the Data Mining course (CSE 572) at Arizona State University",
+        "Final project for the Data Mining course (CSE 572) at Arizona State University, built with Hrisika Akila Jagdeep and Neeraj Suresh Narayanan",
       ],
       approach:
-        "Every model starts from the same 20 features and is scored on rows it didn’t see in training. The simple ones are linear regression and k-nearest neighbours. Next come four tree ensembles (random forest, gradient boosting, XGBoost and LightGBM), and then a neural network.\n\nI then ran the ensembles and the neural network again with engineered features added, to see whether better inputs would help more than a bigger model. They barely moved: the neural network went from 0.859 to 0.860, and random forest got slightly worse.",
+        "Every model starts from the same 20 features and is scored on rows it didn’t see in training. The simple ones are linear regression and k-nearest neighbours. Next come four tree ensembles (random forest, gradient boosting, XGBoost and LightGBM), and then a neural network.\n\nWe then ran the ensembles and the neural network again with engineered features added, to see whether better inputs would help more than a bigger model. They barely moved: the neural network went from 0.859 to 0.860, and random forest got slightly worse.",
       architecture: {
         mermaid: `flowchart LR
   A[(1.1M labelled rows)] --> B[Split and scale]
