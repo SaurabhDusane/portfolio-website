@@ -1,7 +1,9 @@
+import { figures } from "./ProjectFigures";
+
 /**
- * Generated cover art for a project: a small network graph seeded from the
- * project's slug, so every project gets its own stable image without any
- * image files. One path through the graph is drawn in the accent color.
+ * Cover art for a project: its own drawing from ProjectFigures.tsx, or, for a
+ * project that doesn't have one yet, a small network graph seeded from the
+ * slug so it still gets a stable image without any image files.
  *
  * Pure SVG rendered on the server. Colors come from CSS (see .cover-* in
  * globals.css), so it switches between the dark "night sky" and the light
@@ -94,6 +96,15 @@ function buildGraph(slug: string): Graph {
 }
 
 export default function ProjectCover({ slug, variant = "cover" }: { slug: string; variant?: "cover" | "thumb" }) {
+  const figure = figures[slug];
+  if (figure) {
+    return (
+      <svg viewBox="0 0 320 180" className={`cover fig fig-${variant}`} aria-hidden="true">
+        {figure.art}
+      </svg>
+    );
+  }
+
   const { nodes, edges, path } = buildGraph(slug);
   const onPath = new Set(path);
   const pathEdges = new Set(path.slice(1).map((n, i) => `${Math.min(n, path[i])}-${Math.max(n, path[i])}`));

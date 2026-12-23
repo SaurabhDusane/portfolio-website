@@ -10,6 +10,7 @@ import type { Project } from "@/data/projects";
 import { hasCaseStudyContent, repoUrl } from "@/data/projects";
 import MermaidDiagram from "@/components/MermaidDiagram";
 import ProjectCover from "@/components/ProjectCover";
+import { figures } from "@/components/ProjectFigures";
 import CaseStudyNav from "@/components/CaseStudyNav";
 import ReadingProgress from "@/components/ReadingProgress";
 import { projectCover } from "@/lib/assets";
@@ -208,6 +209,7 @@ export default async function ProjectPage({ params }: PageProps) {
           )}
         </div>
       </ViewTransition>
+      {!cover && figures[project.slug] && <p className="t-small mt-3">{figures[project.slug].caption}</p>}
 
       {project.video && (
         <Section title="Walkthrough">

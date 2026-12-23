@@ -69,6 +69,7 @@ export const articles: Article[] = [
     category: "Technical notes",
     date: "2026-10-28",
     readTime: 4,
+    featured: true,
     repo: "https://github.com/SaurabhDusane/guardian",
     body: [
       {
@@ -197,7 +198,6 @@ I wrote the result to answer.txt.
     category: "Tech & AI",
     date: "2024-09-19",
     readTime: 4,
-    featured: true,
     url: `${MEDIUM}/the-role-of-artificial-intelligence-in-top-level-business-decision-making-necessity-df3eb118a245`,
     summary:
       "AI can make business decisions better informed, but the essay argues for using it carefully: with clear accountability for outcomes, and with human judgment kept in the loop rather than replaced.",

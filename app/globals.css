@@ -1397,12 +1397,11 @@ a.row:focus-visible .row-arrow {
 .project-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
+  gap: 12px 20px;
   align-items: start;
 }
 .project-thumb {
-  display: none;
-  width: 128px;
+  width: 112px;
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   overflow: hidden;
@@ -1414,7 +1413,7 @@ a.row:focus-visible .row-arrow {
     grid-template-columns: 128px 1fr;
   }
   .project-thumb {
-    display: block;
+    width: 128px;
   }
 }
 
@@ -2251,6 +2250,152 @@ a.row:focus-visible .row-arrow {
   stroke: var(--accent);
 }
 
+/* ── Project figures (components/ProjectFigures.tsx) ───────────────────── */
+.fig {
+  background: var(--surface);
+}
+.fig * {
+  vector-effect: non-scaling-stroke;
+}
+.fig-line,
+.fig-box {
+  stroke: var(--text-hint);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fig-line {
+  fill: none;
+}
+.fig-box {
+  fill: var(--bg);
+}
+.fig-faint {
+  opacity: 0.5;
+}
+.fig-dash {
+  stroke-dasharray: 3 4;
+}
+.fig-dot {
+  fill: var(--text-hint);
+}
+.fig-fill {
+  fill: var(--text-hint);
+  opacity: 0.55;
+}
+.fig-fill-hot {
+  fill: var(--accent);
+}
+.fig-hot {
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+.fig-thick {
+  stroke-width: 3;
+}
+.fig-label {
+  font-size: 6.4px;
+  fill: var(--text-muted);
+}
+.fig-label-hot {
+  fill: var(--accent);
+}
+.fig-thumb .fig-label {
+  display: none;
+}
+@media (max-width: 639px) {
+  .fig-label {
+    display: none;
+  }
+}
+/* Hovering a project row redraws its highlighted line once. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-row:hover .fig-draw {
+    stroke-dasharray: 1;
+    animation: fig-draw 700ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+}
+@keyframes fig-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── Home: the pipeline strip (components/PipelineStrip.tsx) ────────────── */
+.strip svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.strip-narrow {
+  display: none !important;
+}
+@media (max-width: 639px) {
+  .strip-wide {
+    display: none !important;
+  }
+  .strip-narrow {
+    display: block !important;
+  }
+}
+.strip-track {
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+.strip-stage {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+}
+.strip-tray {
+  fill: none;
+  stroke: var(--accent);
+  stroke-dasharray: 3 4;
+}
+.strip-label {
+  font-size: 12.5px;
+  fill: var(--text-muted);
+}
+.strip-row {
+  fill: var(--text-hint);
+  transform: translateX(var(--x));
+}
+.strip-bad {
+  fill: var(--accent);
+  transform: translate(var(--x), var(--drop));
+}
+/* Plays once, in under five seconds, then rests. Replay restarts it. */
+@media (prefers-reduced-motion: no-preference) {
+  .strip-row {
+    animation: strip-run var(--t) linear var(--d) backwards;
+  }
+  .strip-bad {
+    animation: strip-catch calc(var(--t) * 1.515) linear var(--d) backwards;
+  }
+}
+@keyframes strip-run {
+  from {
+    transform: translateX(-16px);
+  }
+}
+@keyframes strip-catch {
+  from {
+    fill: var(--text-hint);
+    transform: translate(-16px, 0);
+  }
+  66% {
+    fill: var(--text-hint);
+    transform: translate(var(--x), 0);
+  }
+  72% {
+    fill: var(--accent);
+    transform: translate(var(--x), 0);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+}
+
 /* ── Site background (canvas, see components/SiteBackground.tsx) ───────── */
 /* Fixed behind every page. Full strength in the side margins, dimmed behind
    the 760px reading column so text always stays easy to read. */
@@ -2263,7 +2408,7 @@ a.row:focus-visible .row-arrow {
   pointer-events: none;
   opacity: 0;
   transition: opacity 900ms ease-out;
-  --column-dim: rgba(0, 0, 0, 0.32);
+  --column-dim: rgba(0, 0, 0, 0.16);
   -webkit-mask-image: linear-gradient(
     to right,
     #000 0,
@@ -2293,7 +2438,7 @@ a.row:focus-visible .row-arrow {
     mask-image: none;
   }
   .site-bg[data-ready="true"] {
-    opacity: 0.32;
+    opacity: 0.22;
   }
 }
 
@@ -2307,7 +2452,11 @@ a.row:focus-visible .row-arrow {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    /* "none", not a tiny duration: the default transition-property is "all",
+       so any non-zero duration here would make every element animate every
+       change, and Mermaid would measure its diagrams mid-transition. */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

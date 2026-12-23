@@ -2,9 +2,9 @@
  * Home page "Currently building" strip. Keep statuses honest: say "no results
  * yet" until there are results to link to.
  *
- * Items with a `repo` update themselves at build time (see resolveBuilding in
- * app/page.tsx): the card shows the date of the latest commit, and after
- * PAUSED_AFTER_DAYS without one its status becomes "Paused".
+ * Each card needs a `repo` with a commit in the last PAUSED_AFTER_DAYS (checked
+ * at build time, see resolveBuilding in app/page.tsx). Cards that don't qualify
+ * are left out, and the whole section hides when none do.
  */
 
 export const PAUSED_AFTER_DAYS = 42;

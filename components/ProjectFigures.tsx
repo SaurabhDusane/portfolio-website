@@ -1,0 +1,233 @@
+import type { ReactNode } from "react";
+
+/**
+ * One drawing per project, showing how that project works (not decoration):
+ * a stage being quarantined, an agent loop, 16-bit values packed into 8, and
+ * so on. Drawn on a 320 × 180 canvas and used at two sizes: a 128px thumbnail
+ * in lists and the full-width figure on the project page. Strokes don't scale,
+ * so both sizes keep the same line weight; labels only show on the large one.
+ *
+ * Classes (see .fig-* in globals.css): fig-line / fig-box / fig-dot are the
+ * quiet parts, `fig-hot` is the one thing to notice, and `fig-draw` lines
+ * redraw when their row is hovered.
+ *
+ * Keep them honest: draw the mechanism, never a result that isn't published.
+ */
+export interface ProjectFigure {
+  /** One plain sentence under the figure on the project page. */
+  caption: string;
+  art: ReactNode;
+}
+
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+function Label({ x, y, children, anchor = "middle", hot }: { x: number; y: number; children: string; anchor?: "start" | "middle" | "end"; hot?: boolean }) {
+  return (
+    <text x={x} y={y} textAnchor={anchor} className={hot ? "fig-label fig-label-hot" : "fig-label"}>
+      {children}
+    </text>
+  );
+}
+
+/* Guardian: stage four is rejected, its rows drop to quarantine, and stage five reads through a fallback. */
+const guardian = (
+  <>
+    {["ingest", "clean", "normalize", "enrich", "aggregate"].map((name, i) => {
+      const x = 20 + i * 60;
+      return (
+        <g key={name}>
+          {i < 4 && <line x1={x + 40} y1={90} x2={x + 60} y2={90} className={i === 3 ? "fig-line fig-dash" : "fig-line"} />}
+          <rect x={x} y={76} width={40} height={28} rx={4} className={i === 3 ? "fig-box fig-hot fig-dash" : "fig-box"} />
+          <Label x={x + 20} y={92.5} hot={i === 3}>{name}</Label>
+        </g>
+      );
+    })}
+    <path d="M160 76 C160 36 280 36 280 76" className="fig-line fig-hot fig-draw" pathLength={1} />
+    <Label x={220} y={39}>fallback</Label>
+    <line x1={220} y1={104} x2={220} y2={128} className="fig-line fig-hot" />
+    <rect x={196} y={128} width={48} height={20} rx={4} className="fig-box" />
+    {range(3).map((i) => (
+      <rect key={i} x={203 + i * 12.5} y={133.5} width={9} height={9} rx={1.5} className="fig-fill-hot" />
+    ))}
+    <Label x={220} y={160}>quarantine</Label>
+  </>
+);
+
+/* miniagent: memory → model → tool → memory, with one way out. */
+const miniagent = (
+  <>
+    <line x1={24} y1={126} x2={78} y2={126} className="fig-line" />
+    <path d="M100 113 C104 74 122 56 140 52" className="fig-line fig-hot fig-draw" pathLength={1} />
+    <path d="M180 52 C198 56 216 74 220 113" className="fig-line fig-hot fig-draw" pathLength={1} />
+    <path d="M198 130 C180 146 140 146 122 130" className="fig-line fig-hot fig-draw" pathLength={1} />
+    <line x1={182} y1={46} x2={288} y2={46} className="fig-line" />
+    <circle cx={292} cy={46} r={4} className="fig-dot" />
+    <circle cx={22} cy={126} r={4} className="fig-dot" />
+    {([["model", 160, 48], ["memory", 100, 126], ["tools", 220, 126]] as const).map(([name, x, y]) => (
+      <g key={name}>
+        <rect x={x - 22} y={y - 13} width={44} height={26} rx={4} className="fig-box" />
+        <Label x={x} y={y + 2.5}>{name}</Label>
+      </g>
+    ))}
+    <Label x={292} y={62}>answer</Label>
+    <Label x={24} y={142}>you</Label>
+  </>
+);
+
+/* Flood risk: terrain contours, a channel running through them, and sample points. */
+const flood = (
+  <>
+    {[
+      "M-10 46 C40 20 92 34 128 22 S214 -6 330 16",
+      "M-10 72 C36 48 84 62 126 48 S222 22 330 40",
+      "M-10 98 C34 80 74 92 118 78 S224 50 330 66",
+      "M-10 146 C40 132 92 140 140 126 S240 104 330 116",
+      "M-10 168 C44 156 100 162 152 150 S250 130 330 142",
+      "M30 190 C74 180 120 182 170 172 S270 156 330 166",
+    ].map((d) => (
+      <path key={d} d={d} className="fig-line" />
+    ))}
+    <path d="M-10 122 C34 106 80 118 128 102 S232 76 330 92" className="fig-line fig-hot fig-thick fig-draw" pathLength={1} />
+    {([[46, 92], [92, 132], [150, 82], [182, 116], [236, 64], [262, 106], [70, 60], [206, 36], [290, 128], [120, 160]] as const).map(([x, y], i) => (
+      <circle key={i} cx={x} cy={y} r={3.5} className={[0, 2, 3, 5].includes(i) ? "fig-fill-hot" : "fig-dot"} />
+    ))}
+  </>
+);
+
+/* SEC scraper: filings collected in order; after an interruption it picks up at the checkpoint. */
+const secScraper = (
+  <>
+    {range(55).map((i) => {
+      const x = 28 + (i % 11) * 24.4;
+      const y = 26 + Math.floor(i / 11) * 27;
+      const at = 27;
+      return (
+        <g key={i}>
+          <rect x={x} y={y} width={17} height={20} rx={2} className={i < at ? "fig-fill" : i === at ? "fig-fill-hot" : "fig-box"} />
+          {i > at && <line x1={x + 4} y1={y + 7} x2={x + 13} y2={y + 7} className="fig-line fig-faint" />}
+        </g>
+      );
+    })}
+  </>
+);
+
+/* fp8-kvcache: each 16-bit value stored in 8 bits, laid out as sign / 4 exponent / 3 mantissa. */
+const fp8 = (
+  <>
+    {range(16).map((i) => (
+      <rect key={i} x={32 + i * 16} y={44} width={13} height={24} rx={2} className="fig-box" />
+    ))}
+    <line x1={32} y1={74} x2={96} y2={108} className="fig-line fig-dash" />
+    <line x1={285} y1={74} x2={221} y2={108} className="fig-line fig-dash" />
+    {range(8).map((i) => (
+      <rect key={i} x={96 + i * 16} y={114} width={13} height={24} rx={2} className={i === 0 ? "fig-box fig-hot" : i < 5 ? "fig-fill-hot" : "fig-box fig-hot"} />
+    ))}
+    <Label x={158.5} y={36}>16-bit value in the cache</Label>
+    <Label x={158.5} y={152}>FP8: 1 sign, 4 exponent, 3 mantissa</Label>
+  </>
+);
+
+/* agent-compare: the same tasks through a hand-written loop and a LangGraph one. */
+const agentCompare = (
+  <>
+    <path d="M40 90 C62 90 62 54 88 54 H232 C258 54 258 90 280 90" className="fig-line fig-hot fig-draw" pathLength={1} />
+    <path d="M40 90 C62 90 62 126 88 126 H232 C258 126 258 90 280 90" className="fig-line" />
+    {range(3).map((i) => (
+      <circle key={i} cx={112 + i * 48} cy={54} r={6} className="fig-fill-hot" />
+    ))}
+    {range(3).map((i) => (
+      <rect key={i} x={98 + i * 48} y={116} width={28} height={20} rx={4} className="fig-box" />
+    ))}
+    <rect x={24} y={78} width={24} height={24} rx={4} className="fig-box" />
+    <rect x={272} y={78} width={24} height={24} rx={4} className="fig-box" />
+    <Label x={160} y={40}>miniagent</Label>
+    <Label x={160} y={150}>LangGraph</Label>
+    <Label x={36} y={114}>tasks</Label>
+    <Label x={284} y={114}>compare</Label>
+  </>
+);
+
+/* Judge AI: several base models, one model stacked on top of them. */
+const judge = (
+  <>
+    {[36, 72, 108, 144].map((y) => (
+      <g key={y}>
+        <line x1={58} y1={90} x2={130} y2={y} className="fig-line" />
+        <line x1={130} y1={y} x2={214} y2={90} className="fig-line fig-hot fig-draw" pathLength={1} />
+        <circle cx={130} cy={y} r={8} className="fig-box" />
+      </g>
+    ))}
+    <line x1={214} y1={90} x2={284} y2={90} className="fig-line fig-hot" />
+    <rect x={34} y={74} width={24} height={32} rx={3} className="fig-box" />
+    {[82, 88, 94].map((y) => (
+      <line key={y} x1={39} y1={y} x2={53} y2={y} className="fig-line" />
+    ))}
+    <circle cx={214} cy={90} r={11} className="fig-fill-hot" />
+    <circle cx={288} cy={90} r={6} className="fig-box" />
+    <Label x={46} y={118}>case</Label>
+    <Label x={130} y={165}>base models</Label>
+    <Label x={214} y={114}>stacked model</Label>
+    <Label x={288} y={108}>outcome</Label>
+  </>
+);
+
+/* IndiaKanoon: the case text is kept, the outcome is covered. */
+const kanoon = (
+  <>
+    <rect x={128} y={20} width={96} height={128} rx={4} className="fig-box fig-faint" />
+    <rect x={118} y={26} width={96} height={128} rx={4} className="fig-box fig-faint" />
+    <rect x={108} y={32} width={96} height={128} rx={4} className="fig-box" />
+    {[48, 60, 72, 84, 96, 108].map((y, i) => (
+      <line key={y} x1={120} y1={y} x2={i % 3 === 2 ? 170 : 192} y2={y} className="fig-line" />
+    ))}
+    <rect x={120} y={126} width={72} height={14} rx={2} className="fig-fill-hot" />
+    <Label x={232} y={135.5} anchor="start">outcome, masked</Label>
+  </>
+);
+
+/* Video to 3D: several views of one object, matched into a mesh. */
+const mesh = (
+  <>
+    {([[44, 46], [44, 90], [44, 134]] as const).map(([x, y], i) => (
+      <g key={y}>
+        <rect x={x - 20} y={y - 14} width={40} height={28} rx={3} className="fig-box" />
+        <line x1={x + 20} y1={y} x2={176} y2={80} className={i === 1 ? "fig-line fig-hot fig-draw" : "fig-line fig-dash"} pathLength={i === 1 ? 1 : undefined} />
+        <circle cx={x + 4 - i * 4} cy={y} r={2.5} className="fig-fill-hot" />
+      </g>
+    ))}
+    <path
+      d="M176 80 L214 36 L262 52 L286 98 L248 146 L196 130 Z M176 80 L228 88 L214 36 M228 88 L262 52 M228 88 L286 98 M228 88 L248 146 M228 88 L196 130"
+      className="fig-line"
+    />
+    {([[214, 36], [262, 52], [286, 98], [248, 146], [196, 130], [228, 88]] as const).map(([x, y]) => (
+      <circle key={`${x}`} cx={x} cy={y} r={3} className="fig-dot" />
+    ))}
+    <circle cx={176} cy={80} r={4.5} className="fig-fill-hot" />
+    <Label x={44} y={160}>video frames</Label>
+    <Label x={234} y={164}>mesh</Label>
+  </>
+);
+
+export const figures: Record<string, ProjectFigure> = {
+  guardian: {
+    caption: "One stage fails its checks: its rows are quarantined, and the next stage reads through a fallback instead.",
+    art: guardian,
+  },
+  miniagent: {
+    caption: "The whole agent is this loop: memory, model, tools, and back, until the model answers.",
+    art: miniagent,
+  },
+  "urban-flood-risk": { caption: "Terrain, a channel, and the points around it. Illustrative, not project data.", art: flood },
+  "sec-litigation-scraper": {
+    caption: "Every filing is checkpointed, so an interrupted run picks up at the next one instead of starting over.",
+    art: secScraper,
+  },
+  "fp8-kvcache": { caption: "Halving the bits per cached value is what shrinks the KV-cache.", art: fp8 },
+  "agent-compare": { caption: "The same tasks go through both versions, so any difference comes from the framework.", art: agentCompare },
+  "judge-ai": { caption: "Several models each read the case; one more learns how to weigh their answers.", art: judge },
+  "indiakanoon-scraper": {
+    caption: "The outcome is masked while collecting, so it can’t leak into the data a model learns from.",
+    art: kanoon,
+  },
+  "video-to-3d-mesh": { caption: "The same point found in several frames fixes its place in 3D.", art: mesh },
+};

@@ -31,7 +31,6 @@ export default function SelectedWork({ projects }: { projects: Project[] }) {
       <div role="group" aria-label="Show projects for" className="mt-4 flex flex-wrap gap-2">
         {TRACKS.map((t) => {
           const on = track === t;
-          const count = projects.filter((p) => p.tracks?.includes(t)).length;
           return (
             <button
               key={t}
@@ -46,7 +45,6 @@ export default function SelectedWork({ projects }: { projects: Project[] }) {
               }}
             >
               {trackLabels[t]}
-              <span className="tabular-nums" style={{ color: "var(--text-hint)" }}>{count}</span>
             </button>
           );
         })}
@@ -59,7 +57,7 @@ export default function SelectedWork({ projects }: { projects: Project[] }) {
           <ViewTransition key={project.slug} name={`row-${project.slug}`}>
             <div>
               <Reveal delay={i * 60}>
-                <ProjectRow project={project} />
+                <ProjectRow project={project} badge={false} />
               </Reveal>
             </div>
           </ViewTransition>

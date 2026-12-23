@@ -1,6 +1,6 @@
 import { projectPages } from "@/data";
 import { ogCard, ogSize } from "@/lib/og";
-import { SITE_HOST } from "@/lib/site";
+import { SITE_DOMAIN } from "@/lib/site";
 
 export const alt = "Project by Saurabh Dusane";
 export const size = ogSize;
@@ -18,6 +18,6 @@ export default async function ProjectOgImage({ params }: { params: Promise<{ slu
     title: project?.title ?? "Project",
     highlight: project?.stat,
     body: project?.summary,
-    footer: `${SITE_HOST}/projects`,
+    footer: SITE_DOMAIN ? `${SITE_DOMAIN}/projects` : "Saurabh Dusane",
   });
 }
