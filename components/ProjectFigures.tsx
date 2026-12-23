@@ -170,6 +170,34 @@ const agentCompare = (
   </>
 );
 
+/* SynthSurvey: one form, several made-up respondents, and a row from each with its synthetic tag. */
+const synthSurvey = (
+  <>
+    <rect x={24} y={38} width={60} height={104} rx={4} className="fig-box" />
+    {range(3).map((i) => (
+      <g key={i}>
+        <line x1={34} y1={54 + i * 30} x2={74} y2={54 + i * 30} className="fig-line" />
+        <circle cx={37} cy={64 + i * 30} r={2.5} className="fig-box" />
+        <line x1={44} y1={64 + i * 30} x2={64} y2={64 + i * 30} className="fig-line fig-faint" />
+      </g>
+    ))}
+    {[50, 90, 130].map((y) => (
+      <g key={y}>
+        <path d={`M84 90 C108 90 112 ${y} 136 ${y}`} className="fig-line" />
+        <line x1={164} y1={y} x2={212} y2={y} className="fig-line fig-hot fig-draw" pathLength={1} />
+        <circle cx={150} cy={y - 5} r={5} className="fig-box" />
+        <path d={`M140 ${y + 11} C140 ${y} 160 ${y} 160 ${y + 11}`} className="fig-line" />
+        <rect x={212} y={y - 9} width={84} height={18} rx={3} className="fig-box" />
+        <line x1={220} y1={y} x2={272} y2={y} className="fig-line fig-faint" />
+        <rect x={280} y={y - 4.5} width={9} height={9} rx={1.5} className="fig-fill-hot" />
+      </g>
+    ))}
+    <Label x={54} y={156}>form</Label>
+    <Label x={150} y={156}>personas</Label>
+    <Label x={254} y={156} hot>marked synthetic</Label>
+  </>
+);
+
 /* Judge AI: several base models, one model stacked on top of them. */
 const judge = (
   <>
@@ -251,6 +279,10 @@ export const figures: Record<string, ProjectFigure> = {
     art: desktopAgent,
   },
   "agent-compare": { caption: "The same tasks go through both versions, so any difference comes from the framework.", art: agentCompare },
+  synthsurvey: {
+    caption: "Each made-up respondent answers the same form, and every row they produce carries a synthetic tag.",
+    art: synthSurvey,
+  },
   "judge-ai": { caption: "Several models each read the case; one more learns how to weigh their answers.", art: judge },
   "indiakanoon-scraper": {
     caption: "The outcome is masked while collecting, so it can’t leak into the data a model learns from.",

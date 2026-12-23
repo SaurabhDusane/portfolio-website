@@ -368,6 +368,73 @@ export const projects: Project[] = [
     },
   },
   {
+    id: 13,
+    slug: "synthsurvey",
+    title: "SynthSurvey",
+    description:
+      "Reads a public Google Form, makes up a set of respondents with an LLM, and has each one answer the form in character. It’s for trying out a survey and its analysis before real people see it: nothing is ever submitted to the form, and every row it generates is marked synthetic.",
+    summary: "Generates stand-in answers to any public Google Form, so a survey can be tried out before real people see it.",
+    stat: "Every generated row is marked synthetic",
+    tracks: ["ai"],
+    techStack: ["Python", "Streamlit", "Pydantic", "LLM APIs"],
+    githubLink: "https://github.com/SaurabhDusane/SynthSurvey",
+    keyNumbers: [{ value: "10", label: "question types supported" }, { value: "6", label: "LLM providers" }, { value: "144", label: "tests" }],
+    year: 2026,
+    // Written from the code at 9b222a3. No fidelity score is published in the
+    // repository, so don't add one here until there is.
+    caseStudy: {
+      problem:
+        "It’s hard to test a survey before sending it. You need answers to see whether the export makes sense and the analysis works, and real respondents only give you one try. SynthSurvey produces stand-in answers for that rehearsal, and is careful that nobody mistakes them for the real thing.",
+      context: [
+        "Works from the link to any public Google Form, with no access to the form owner’s account",
+        "Covers ten question types, from short text to checkbox grids; image questions are flagged as unsupported",
+        "One client for six LLM providers, and people bring their own API key",
+        "A four-page Streamlit app: read the form, preview it, generate, export",
+      ],
+      approach:
+        "The form’s questions, options and scales are read into a typed schema. For each respondent, an LLM first writes a persona, with an age, a background, a level of interest and an attitude to the topic, and then answers the questions as that person. The answers are checked against the schema, and anything that doesn’t fit is repaired or asked again.\n\nThe app also reviews the survey itself. Before anything is generated, it flags leading questions, two questions packed into one, and scales with no labels. Afterwards it looks for signs of poor data, such as respondents who give the same rating to everything.",
+      architecture: {
+        description: "From a form link to a labelled dataset.",
+        mermaid: `flowchart LR
+  F[Google Form link] --> S[Read the questions]
+  S --> Q[Plan who answers]
+  Q --> P[Write a persona]
+  P --> A[Answer as that person]
+  A --> V{Fits the form?}
+  V -->|no| A
+  V -->|yes| X[Mark as synthetic, export]`,
+      },
+      decisions: [
+        {
+          title: "Plan the mix in code, not in the prompt",
+          detail:
+            "Asking a model for half women and half men gets you roughly that. So the counts are worked out first and handed to each persona, and the persona is corrected afterwards if the model ignored them.",
+        },
+        {
+          title: "Make the data hard to pass off as real",
+          detail:
+            "Every row it generates is marked synthetic in the export, and stays marked when real answers are added alongside. The JSON export also carries a record of the model, settings and random seed, with a note not to present the data as real.",
+        },
+        {
+          title: "Compare with real answers, question by question",
+          detail:
+            "If you upload real responses, each choice or scale question gets a score from 0 to 100 for how closely the two sets of answers match, weakest first. Free text isn’t scored, and the app says so.",
+        },
+        {
+          title: "Expect long runs to break",
+          detail:
+            "Each response is saved as it arrives, so an interrupted run can pick up where it stopped. If the first ten all fail, the run stops by itself, since that’s usually a bad key or a retired model.",
+        },
+      ],
+      results: [
+        "Turns a form link into a CSV or JSON dataset, with an optional Google Sheets export",
+        "144 tests, run on two Python versions for every change",
+        "No accuracy claim: how closely it matches real respondents depends on the survey, and no comparison is published yet",
+      ],
+      futureWork: ["Score it against a real survey and publish the result", "Put up a hosted demo"],
+    },
+  },
+  {
     id: 2,
     slug: "judge-ai",
     title: "Judge AI",
