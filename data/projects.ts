@@ -241,7 +241,7 @@ export const projects: Project[] = [
         {
           title: "No framework between the agent and the API",
           detail:
-            "The whole loop is about 200 lines of Python on the raw Anthropic SDK, so every step can be traced and tested, and it’s a fair baseline for comparing against LangGraph later.",
+            "The whole loop is about 240 lines of Python on the raw Anthropic SDK, so every step can be traced and tested, and it’s the baseline that agent-compare runs against the LangGraph version.",
         },
         {
           title: "Errors are signals, not crashes",
@@ -265,11 +265,11 @@ export const projects: Project[] = [
         },
       ],
       results: [
-        "A working tool-calling ReAct agent in about 200 lines of Python",
+        "A working tool-calling ReAct agent in about 240 lines of Python",
         "Tool schemas built from each function’s signature and docstring, so adding a tool is one function",
         "A JSONL trace of every model response, tool call and finish event",
       ],
-      futureWork: ["agent-compare: rebuild the same agent in LangGraph and run both on identical tasks"],
+      futureWork: ["Publish the agent-compare results: this agent and its LangGraph rebuild on identical tasks"],
     },
   },
   {

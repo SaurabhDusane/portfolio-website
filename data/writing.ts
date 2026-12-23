@@ -140,7 +140,7 @@ export const articles: Article[] = [
     body: [
       {
         type: "p",
-        text: "Agent frameworks are fine until you need to know exactly how a tool result gets fed back to the model, how the model decides it’s done, or what happens when it starts going in circles. I wrote miniagent to answer those questions for myself: a tool-calling ReAct agent on the raw Anthropic SDK, with no LangChain, no LangGraph and no agent framework. The whole loop is about 200 lines of Python.",
+        text: "Agent frameworks are fine until you need to know exactly how a tool result gets fed back to the model, how the model decides it’s done, or what happens when it starts going in circles. I wrote miniagent to answer those questions for myself: a tool-calling ReAct agent on the raw Anthropic SDK, with no LangChain, no LangGraph and no agent framework. The whole loop is about 240 lines of Python.",
       },
       { type: "h2", text: "The loop" },
       {
