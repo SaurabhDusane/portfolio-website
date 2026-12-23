@@ -46,7 +46,8 @@ says why.
 Uploading to a branch other than `main` works too. The result is committed to that branch
 instead of a new pull request.
 
-**Project slugs:** `guardian`, `fp8-kvcache`, `miniagent`, `agent-compare`, `judge-ai`,
+**Project slugs:** `guardian`, `fp8-kvcache`, `miniagent`, `desktop-ai-agent`, `agent-compare`,
+`synthsurvey`, `can-i-go`, `sprint-chat-tracker`, `servicehub`, `healthcare-resource-optimization`, `judge-ai`,
 `urban-flood-risk`, `sec-litigation-scraper`, `indiakanoon-scraper`, `video-to-3d-mesh`,
 `predictive-analytics-platform`, `smart-agriculture`, `lstm-election-forecasting`,
 `fake-news-video-detection`, `ai-traffic-optimization` (the `slug` field in `data/projects.ts`).
