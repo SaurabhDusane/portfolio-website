@@ -181,6 +181,6 @@ export const experiences: Experience[] = [
 // ─── Recognition ─────────────────────────────────────────────────────────────
 
 export const awards: { title: string; detail: string; year: string }[] = [
-  { title: "3rd place globally, AVEVA EcoTech Emerge", detail: "PolyHouse Automation — IoT crop monitoring with on-device ML", year: "2023" },
+  { title: "3rd place globally, AVEVA EcoTech Emerge", detail: "PolyHouse Automation — IoT crop monitoring with on-device ML", year: "2024–2025" },
   { title: "2nd place, Smart India Hackathon", detail: "AI traffic optimization with GoogLeNet and fuzzy logic", year: "2022" },
 ];
