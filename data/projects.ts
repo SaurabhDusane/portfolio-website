@@ -614,67 +614,6 @@ export const projects: Project[] = [
     },
   },
   {
-    id: 17,
-    slug: "healthcare-resource-optimization",
-    title: "Healthcare Resource Optimization",
-    description:
-      "Two models for a hospital emergency room. One picks out the visits most likely to be urgent; the other forecasts how many patients will arrive over the next two weeks. Both are tested on real public data: 10,207 visits from a national CDC survey, and a full year of arrivals at an Iowa hospital.",
-    summary: "Picks out urgent emergency room visits and forecasts patient numbers, tested on real CDC and hospital data.",
-    stat: "Forecasts off by 8.6% on a year of real arrivals",
-    keyNumbers: [{ value: "0.80", label: "ROC-AUC, urgent visits" }, { value: "8.6%", label: "average forecast error" }, { value: "58,124", label: "real ER visits" }],
-    tracks: ["ml", "data"],
-    techStack: ["Python", "XGBoost", "Time Series", "FastAPI", "Docker"],
-    githubLink: "https://github.com/SaurabhDusane/healthcare-resource-optimization",
-    year: 2026,
-    // Every number here comes from reports/real_data_results.json in the
-    // repository, which `make real-data` rewrites. Keep them in step.
-    caseStudy: {
-      problem:
-        "An emergency room needs to know two things early: how many people will come in, and which of them can’t wait. Expect too few and patients wait too long. Expect too many and staff are there with nothing to do.",
-      context: [
-        "Urgency: 58,124 visits with a nurse’s triage level, from the CDC’s national survey of emergency visits, 2018 to 2022",
-        "Demand: 142,001 arrivals at one Iowa hospital, by hour, 2014 to 2017",
-        "The survey leaves out the date of each visit, so it can’t support a daily forecast. That’s why there are two datasets.",
-      ],
-      approach:
-        "The urgency model uses XGBoost and only sees what’s known at triage: age, time of day, insurance, the reason for the visit, vital signs, pain, and whether the patient came by ambulance. It learned from 2018 to 2021 and was tested on 2022.\n\nFor demand, five forecasters predict the next 14 days, again and again through the year, each time using only the days before. The winner was picked on 2016, then all five were tested on 2017. Around the models sit a data pipeline, an API with a dashboard, and 140 tests.",
-      architecture: {
-        description: "Each question has its own data and its own test year.",
-        mermaid: `flowchart LR
-  A[(CDC survey visits)] --> B[Decode and clean]
-  B --> C[Urgency model]
-  C --> D[Test on 2022]
-  E[(Hospital arrivals)] --> F[Mark missing days]
-  F --> G[Five forecasters]
-  G --> H[Test on 2017]`,
-      },
-      decisions: [
-        {
-          title: "Compare with something simple",
-          detail:
-            "“Came by ambulance” alone scores 0.60 on urgency, and repeating last week’s numbers is off by 12.9 patients a day. Without those, there’d be no way to tell whether 0.80 and 9.5 are any good.",
-        },
-        {
-          title: "Treat missing days as missing",
-          detail:
-            "48 days, nearly all of them month-ends, are missing from the hospital’s data. Read as zeros, they would teach a model that nobody comes in on the last day of the month.",
-        },
-        {
-          title: "Keep the simple forecast",
-          detail:
-            "A model that knows only the calendar (weekday, season, trend and holidays) beat ARIMA and a small neural network. Chance alone puts even a perfect forecast off by about 8.6 patients a day, so a bigger model has little left to gain.",
-        },
-      ],
-      results: [
-        "Urgent visits: ROC-AUC of 0.80, against 0.62 with arrival details alone (0.5 is guessing)",
-        "Flagging the top 20% of visits catches 53% of the urgent ones, and 45% of the flags are right",
-        "Demand: off by 9.5 patients a day, or 8.6%, against 12.9 for repeating last week",
-        "Tested on past data only. No hospital has used it, and the demand result covers one hospital.",
-      ],
-      futureWork: ["Try the forecast on a second hospital", "Test whether health news gives early warning of busy days"],
-    },
-  },
-  {
     id: 2,
     slug: "judge-ai",
     title: "Judge AI",
@@ -835,6 +774,67 @@ export const projects: Project[] = [
     techStack: ["Python", "Computer Vision", "COLMAP", "Open3D"],
     githubLink: "", // TODO: awaiting repo URL
     year: 2025,
+  },
+  {
+    id: 17,
+    slug: "healthcare-resource-optimization",
+    title: "Healthcare Resource Optimization",
+    description:
+      "Two models for a hospital emergency room. One picks out the visits most likely to be urgent; the other forecasts how many patients will arrive over the next two weeks. Both are tested on real public data: 10,207 visits from a national CDC survey, and a full year of arrivals at an Iowa hospital.",
+    summary: "Picks out urgent emergency room visits and forecasts patient numbers, tested on real CDC and hospital data.",
+    stat: "Forecasts off by 8.6% on a year of real arrivals",
+    keyNumbers: [{ value: "0.80", label: "ROC-AUC, urgent visits" }, { value: "8.6%", label: "average forecast error" }, { value: "58,124", label: "real ER visits" }],
+    tracks: ["ml", "data"],
+    techStack: ["Python", "XGBoost", "Time Series", "FastAPI", "Docker"],
+    githubLink: "https://github.com/SaurabhDusane/healthcare-resource-optimization",
+    year: 2024,
+    // Every number here comes from reports/real_data_results.json in the
+    // repository, which `make real-data` rewrites. Keep them in step.
+    caseStudy: {
+      problem:
+        "An emergency room needs to know two things early: how many people will come in, and which of them can’t wait. Expect too few and patients wait too long. Expect too many and staff are there with nothing to do.",
+      context: [
+        "Urgency: 58,124 visits with a nurse’s triage level, from the CDC’s national survey of emergency visits, 2018 to 2022",
+        "Demand: 142,001 arrivals at one Iowa hospital, by hour, 2014 to 2017",
+        "The survey leaves out the date of each visit, so it can’t support a daily forecast. That’s why there are two datasets.",
+      ],
+      approach:
+        "The urgency model uses XGBoost and only sees what’s known at triage: age, time of day, insurance, the reason for the visit, vital signs, pain, and whether the patient came by ambulance. It learned from 2018 to 2021 and was tested on 2022.\n\nFor demand, five forecasters predict the next 14 days, again and again through the year, each time using only the days before. The winner was picked on 2016, then all five were tested on 2017. Around the models sit a data pipeline, an API with a dashboard, and 140 tests.",
+      architecture: {
+        description: "Each question has its own data and its own test year.",
+        mermaid: `flowchart LR
+  A[(CDC survey visits)] --> B[Decode and clean]
+  B --> C[Urgency model]
+  C --> D[Test on 2022]
+  E[(Hospital arrivals)] --> F[Mark missing days]
+  F --> G[Five forecasters]
+  G --> H[Test on 2017]`,
+      },
+      decisions: [
+        {
+          title: "Compare with something simple",
+          detail:
+            "“Came by ambulance” alone scores 0.60 on urgency, and repeating last week’s numbers is off by 12.9 patients a day. Without those, there’d be no way to tell whether 0.80 and 9.5 are any good.",
+        },
+        {
+          title: "Treat missing days as missing",
+          detail:
+            "48 days, nearly all of them month-ends, are missing from the hospital’s data. Read as zeros, they would teach a model that nobody comes in on the last day of the month.",
+        },
+        {
+          title: "Keep the simple forecast",
+          detail:
+            "A model that knows only the calendar (weekday, season, trend and holidays) beat ARIMA and a small neural network. Chance alone puts even a perfect forecast off by about 8.6 patients a day, so a bigger model has little left to gain.",
+        },
+      ],
+      results: [
+        "Urgent visits: ROC-AUC of 0.80, against 0.62 with arrival details alone (0.5 is guessing)",
+        "Flagging the top 20% of visits catches 53% of the urgent ones, and 45% of the flags are right",
+        "Demand: off by 9.5 patients a day, or 8.6%, against 12.9 for repeating last week",
+        "Tested on past data only. No hospital has used it, and the demand result covers one hospital.",
+      ],
+      futureWork: ["Try the forecast on a second hospital", "Test whether health news gives early warning of busy days"],
+    },
   },
   {
     id: 7,
