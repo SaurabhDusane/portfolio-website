@@ -107,10 +107,17 @@ async function checkCombination(vpName, viewport, theme) {
       window.scrollTo({ top: 0, behavior: "instant" });
     });
     await page.waitForTimeout(300);
-    // Diagrams load lazily once scrolled near; give them time to finish.
-    if (await page.locator("[data-diagram]").count()) {
-      await page.waitForSelector("[data-diagram='rendered']", { timeout: 10000 }).catch(() => {});
+    // Diagrams load once scrolled near. The quick pass above can go by one
+    // unnoticed on a slow machine, so stop at each and wait for it to draw.
+    const diagrams = await page.locator("[data-diagram]").elementHandles();
+    for (const diagram of diagrams) {
+      await diagram
+        .scrollIntoViewIfNeeded()
+        .then(() => page.waitForFunction((d) => d.getAttribute("data-diagram") !== "pending", diagram, { timeout: 10000 }))
+        .catch(() => {});
+      if ((await diagram.getAttribute("data-diagram")) !== "rendered") report(current, "diagram did not render");
     }
+    if (diagrams.length) await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 
     const found = await page.evaluate(() => {
       const out = [];
@@ -142,11 +149,10 @@ async function checkCombination(vpName, viewport, theme) {
       }
 
       for (const d of document.querySelectorAll("[data-diagram]")) {
-        if (d.getAttribute("data-diagram") !== "rendered") out.push("diagram did not render");
-          // A mis-measured diagram draws in a corner of a huge canvas.
-          const svg = d.querySelector("svg");
-          const drawn = svg?.querySelector("g.root, g")?.getBoundingClientRect().width ?? 0;
-          if (svg && drawn < svg.getBoundingClientRect().width * 0.6) out.push("diagram is much smaller than its box");
+        // A mis-measured diagram draws in a corner of a huge canvas.
+        const svg = d.querySelector("svg");
+        const drawn = svg?.querySelector("g.root, g")?.getBoundingClientRect().width ?? 0;
+        if (svg && drawn < svg.getBoundingClientRect().width * 0.6) out.push("diagram is much smaller than its box");
       }
 
       for (const img of document.images) {
