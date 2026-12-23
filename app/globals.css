@@ -1013,22 +1013,26 @@ a.row:focus-visible .row-arrow {
   .resume-looking {
     font-size: 9pt;
   }
+  .resume-looking {
+    margin-top: 2px;
+  }
   .resume-summary {
-    margin-top: 6px;
+    margin-top: 5px;
   }
   .resume-section {
-    margin-top: 8px;
+    margin-top: 6px;
     break-inside: auto;
   }
   .resume-h2 {
-    margin-bottom: 5px;
+    padding-bottom: 2px;
+    margin-bottom: 4px;
     font-size: 8.5pt;
   }
   .resume-item {
     break-inside: avoid;
   }
   .resume-item + .resume-item {
-    margin-top: 5px;
+    margin-top: 4px;
   }
   .resume-meta {
     font-size: 8.5pt;

@@ -17,6 +17,7 @@ export function resumeData() {
     role: personalInfo.role,
     summary: aboutLine,
     looking: `${contactInfo.roles} · ${contactInfo.roleTypes}`,
+    eligibility: `${contactInfo.workAuthorization} · ${contactInfo.relocation}`,
     contact: [
       { label: personalInfo.email, href: `mailto:${personalInfo.email}` },
       ...(SITE_DOMAIN ? [{ label: SITE_DOMAIN, href: SITE_URL }] : []),
@@ -57,7 +58,7 @@ export type ResumeData = ReturnType<typeof resumeData>;
 /** Plain text for pasting into application forms. */
 export function resumeText(r: ResumeData): string {
   const out: string[] = [];
-  out.push(r.name.toUpperCase(), r.role, r.contact.map((c) => c.label).join(" | "), "", r.summary, r.looking, "");
+  out.push(r.name.toUpperCase(), r.role, r.contact.map((c) => c.label).join(" | "), "", r.summary, r.looking, r.eligibility, "");
   out.push("EXPERIENCE");
   for (const e of r.experience) {
     out.push(`${e.title}, ${e.org} (${e.period}, ${e.location})`);

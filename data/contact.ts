@@ -10,6 +10,9 @@ export const contactInfo = {
   timeZoneLabel: "Arizona time",
   roles: "Open to ML, AI, and data engineering roles",
   roleTypes: "Full-time, part-time, or contract",
+  /** Shown only on /resume and its PDF. Keep both current: employers rely on them. */
+  relocation: "Willing to relocate",
+  workAuthorization: "Eligible for F-1 OPT (no sponsorship required)",
   degree: "M.S. Computer Engineering, Arizona State University, 2026",
   /**
    * A scheduling link (Cal.com, Calendly, ...) for a 20-minute call. While it's
