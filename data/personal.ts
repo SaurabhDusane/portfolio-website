@@ -25,7 +25,7 @@ export const personalInfo = {
   avatar: "/images/profile/avatar.webp",
   /** Home-page intro — the first thing a visitor reads. */
   tagline:
-    "I build data pipelines, models, and agents that keep working outside the notebook: scrapers that survive captchas and rate limits, and systems that catch the failures that don’t announce themselves.",
+    "I build data pipelines, models, and agents that keep working outside the notebook, with checks for the failures that don’t announce themselves.",
   /** Short "now" line under the tagline. */
   now: "Right now I’m a research assistant at Arizona State University, building the data pipeline behind a legal-AI project. I finished my M.S. in Computer Engineering in 2026.",
   /**

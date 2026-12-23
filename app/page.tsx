@@ -4,11 +4,12 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { personalInfo, projects, experiences, awards, notes, essays, currentlyBuilding } from "@/data";
 import SelectedWork from "@/components/SelectedWork";
+import AskBox from "@/components/AskBox";
 import ArticleRow from "@/components/ArticleRow";
+import PipelineStrip from "@/components/PipelineStrip";
 import Reveal from "@/components/Reveal";
 import CopyEmail from "@/components/CopyEmail";
 import { SITE_URL } from "@/lib/site";
-import { resumeUpdated } from "@/lib/assets";
 import { lastCommitDate } from "@/lib/github";
 import { PAUSED_AFTER_DAYS, type BuildingItem } from "@/data/home";
 
@@ -34,34 +35,27 @@ const personJsonLd = {
 };
 
 /**
- * Fill in each card's latest-commit date at build time, and mark it Paused
- * once the repo has gone quiet. Without a date (no repo, or GitHub
- * unreachable) the card keeps the status from data/home.ts.
+ * The "Currently building" cards, limited to repos with a commit in the last
+ * PAUSED_AFTER_DAYS, checked at build time. A card only shows when that's
+ * known to be true: no repo, no recent commit, or GitHub out of reach all
+ * leave it out, and with no cards the section disappears.
  */
 async function resolveBuilding(items: BuildingItem[]) {
   const now = Date.now();
-  return Promise.all(
+  const resolved = await Promise.all(
     items.map(async (b) => {
       const date = b.repo ? await lastCommitDate(b.repo) : null;
-      if (!date) return { ...b, updated: undefined as string | undefined };
-      const paused = now - date.getTime() > PAUSED_AFTER_DAYS * 86_400_000;
-      const sameYear = date.getUTCFullYear() === new Date(now).getUTCFullYear();
-      const updated = date.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        ...(sameYear ? {} : { year: "numeric" }),
-        timeZone: "UTC",
-      });
-      return paused ? { ...b, status: "Paused", tone: "pending" as const, updated } : { ...b, updated };
+      if (!date || now - date.getTime() > PAUSED_AFTER_DAYS * 86_400_000) return null;
+      return { ...b, updated: date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) };
     })
   );
+  return resolved.filter((b) => b !== null);
 }
 
 export default async function HomePage() {
   const building = await resolveBuilding(currentlyBuilding);
   const selected = projects.filter((p) => p.featured);
   const latestNote = notes[0];
-  const resumeDate = resumeUpdated(personalInfo.resumePath);
   const recentEssays = essays.slice(0, 2);
 
   return (
@@ -102,32 +96,21 @@ export default async function HomePage() {
         )}
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-2">
-            <Link href="/contact" className="btn btn-primary">
-              Get in touch
-            </Link>
-            <CopyEmail email={personalInfo.email} />
-          </span>
-          <a
-            href={personalInfo.resumePath}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-secondary"
-            title={resumeDate ? `Resume, updated ${resumeDate}` : undefined}
-          >
-            Resume
-          </a>
-        </div>
-        <p className="t-small mt-4">
-          Hiring?{" "}
-          <Link href="/contact?intent=hiring" className="link">
-            Start here
+          <Link href="/contact" className="btn btn-primary">
+            Get in touch
           </Link>
-          : roles, availability, and a form that reaches me directly.
-        </p>
+          <Link href="/resume" className="btn btn-secondary">
+            Resume
+          </Link>
+        </div>
+
+        <div className="mt-14">
+          <PipelineStrip />
+        </div>
       </section>
 
-      {/* ─── Currently building ────────────────────────────────────────── */}
+      {/* ─── Currently building (hidden while the repos are quiet) ────────────────────────────────────────── */}
+      {building.length > 0 && (
       <section className="mt-14" aria-labelledby="building-heading">
         <h2 id="building-heading" className="t-small">Currently building</h2>
         <ul className="building mt-3">
@@ -140,12 +123,16 @@ export default async function HomePage() {
                 </span>
                 <span className="building-title">{b.title}</span>
                 <span className="t-small block mt-1">{b.detail}</span>
-                {b.updated && <span className="building-updated t-small block mt-2">Last commit {b.updated}</span>}
+                <span className="building-updated t-small block mt-2">Last commit {b.updated}</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
+      )}
+
+      {/* ─── Ask about my work (only when the assistant is switched on) ── */}
+      <AskBox className="mt-14" />
 
       {/* ─── Selected work ─────────────────────────────────────────────── */}
       <section className="section" aria-labelledby="work-heading">
@@ -213,7 +200,8 @@ export default async function HomePage() {
         <h2 id="contact-heading" className="t-h2">Get in touch</h2>
         <p className="t-body mt-3 max-w-[560px]">
           Hiring, collaborating, or curious about one of the projects? Email is the quickest way to reach me, or
-          use the <Link href="/contact" className="link">contact form</Link>.
+          use the <Link href="/contact" className="link">contact form</Link>. I’m open to full-time, part-time, and
+          contract roles.
         </p>
         <p className="mt-4 flex flex-wrap items-center gap-3 text-[20px] font-medium">
           <a href={`mailto:${personalInfo.email}`} className="link break-all">

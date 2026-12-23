@@ -1,7 +1,7 @@
 import { personalInfo, experiences, education, skillCategories, awards, projects, aboutLine } from "@/data";
 import { contactInfo } from "@/data/contact";
 import { repoUrl } from "@/data/projects";
-import { SITE_URL } from "@/lib/site";
+import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
 
 /**
  * The resume as data, assembled from the same files as the rest of the site,
@@ -19,7 +19,7 @@ export function resumeData() {
     looking: `${contactInfo.roles} · ${contactInfo.roleTypes}`,
     contact: [
       { label: personalInfo.email, href: `mailto:${personalInfo.email}` },
-      { label: host(SITE_URL), href: SITE_URL },
+      ...(SITE_DOMAIN ? [{ label: SITE_DOMAIN, href: SITE_URL }] : []),
       { label: host(personalInfo.linkedin), href: personalInfo.linkedin },
       { label: host(personalInfo.github), href: personalInfo.github },
     ],

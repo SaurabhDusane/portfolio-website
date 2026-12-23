@@ -62,7 +62,7 @@ export default function WritingList({ articles }: { articles: Article[] }) {
       </div>
 
       {featured && (
-        <Link href={`/writing/${featured.slug}`} className="featured-essay group mt-8" data-cursor="Read summary →">
+        <Link href={`/writing/${featured.slug}`} className="featured-essay group mt-8" data-cursor={featured.url ? "Read summary →" : "Read note →"}>
           <p className="t-small">
             <span style={{ color: "var(--accent)" }}>Featured</span> · {featured.category} ·{" "}
             {formatArticleDate(featured)} · {featured.readTime} min read
@@ -72,7 +72,7 @@ export default function WritingList({ articles }: { articles: Article[] }) {
           <p className="t-body mt-3">{featured.excerpt}</p>
           {featured.quote && <blockquote className="featured-essay-quote mt-4">“{featured.quote}”</blockquote>}
           <span className="more-link mt-4">
-            Read the summary <ArrowRight size={14} />
+            {featured.url ? "Read the summary" : "Read the note"} <ArrowRight size={14} />
           </span>
         </Link>
       )}

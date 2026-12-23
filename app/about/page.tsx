@@ -7,7 +7,7 @@ import ImpactStrip from "@/components/ImpactStrip";
 import HowIWork from "@/components/HowIWork";
 import AboutTimeline, { type TimelineEntry } from "@/components/AboutTimeline";
 import CommunityList, { type CommunityItem } from "@/components/CommunityList";
-import { communityLogo, resumeUpdated } from "@/lib/assets";
+import { communityLogo } from "@/lib/assets";
 import {
   personalInfo,
   education,
@@ -96,7 +96,6 @@ function withLogos(): CommunityItem[] {
 export default function AboutPage() {
   const timeline = buildTimeline();
   const latestEssay = essays[0];
-  const resumeDate = resumeUpdated(personalInfo.resumePath);
 
   return (
     <div className="page">
@@ -155,16 +154,12 @@ export default function AboutPage() {
         ))}
       </div>
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        <a href={personalInfo.resumePath} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-          Download resume
-        </a>
+        <Link href="/resume" className="btn btn-primary">
+          Resume
+        </Link>
         <a href={`mailto:${personalInfo.email}`} className="btn btn-secondary">
           Email me
         </a>
-        <Link href="/resume" className="t-small link">
-          Read it as a page
-        </Link>
-        {resumeDate && <span className="t-small">Resume updated {resumeDate}</span>}
       </div>
 
       {/* ─── Impact numbers ────────────────────────────────────────────── */}

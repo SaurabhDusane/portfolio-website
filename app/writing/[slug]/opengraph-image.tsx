@@ -1,7 +1,7 @@
 import { articles } from "@/data";
 import { findArticle, formatArticleDate } from "@/data/writing";
 import { ogCard, ogSize } from "@/lib/og";
-import { SITE_HOST } from "@/lib/site";
+import { SITE_DOMAIN } from "@/lib/site";
 
 export const alt = "Writing by Saurabh Dusane";
 export const size = ogSize;
@@ -19,6 +19,6 @@ export default async function ArticleOgImage({ params }: { params: Promise<{ slu
     title: article?.title ?? "Writing",
     highlight: article ? `${article.category} · ${formatArticleDate(article)}` : undefined,
     body: article?.excerpt,
-    footer: `${SITE_HOST}/writing`,
+    footer: SITE_DOMAIN ? `${SITE_DOMAIN}/writing` : "Saurabh Dusane",
   });
 }

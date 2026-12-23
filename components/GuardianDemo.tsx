@@ -103,7 +103,7 @@ const STEPS: Step[] = [
     id: "start",
     button: "Run the pipeline",
     title: "A pipeline of eight stages",
-    text: "Messy e-commerce orders go in; daily revenue by region and customer segment, and a per-customer summary, come out. The dashed line is a declared fallback: if enrich breaks, aggregate may read normalize's output through an adapter.",
+    text: "Messy e-commerce orders go in; daily revenue by region and customer segment, and a per-customer summary, come out. The dashed line is a declared fallback: if enrich breaks, aggregate may read normalize’s output through an adapter.",
     blocks: { b1: IDLE, b2: IDLE, b3: IDLE, b4: IDLE, b5: IDLE, b6: IDLE, b7: IDLE, b8: IDLE },
     active: [],
     log: [],

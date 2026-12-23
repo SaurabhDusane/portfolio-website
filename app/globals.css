@@ -1206,6 +1206,106 @@ a.row:focus-visible .row-arrow {
   }
 }
 
+/* ── Project walkthrough video (components/ProjectVideo.tsx) ────────────── */
+.pv-frame {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.pv-frame iframe,
+.pv-frame video,
+.pv-poster,
+.pv-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+.pv-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  transition: transform 0.15s ease;
+}
+.pv-poster:hover .pv-play {
+  transform: scale(1.06);
+}
+.pv-transcript summary {
+  cursor: pointer;
+}
+
+/* ── Ask about my work (components/AskBox.tsx) ──────────────────────────── */
+.ask {
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.ask-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.ask-title svg {
+  color: var(--accent);
+}
+.ask-form {
+  display: flex;
+  gap: 8px;
+}
+.ask-form .field {
+  flex: 1;
+  min-width: 0;
+}
+.ask-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ask-example {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.ask-example:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.ask-answer {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+.ask-error {
+  font-size: 14px;
+  color: var(--accent);
+}
+
 .divider {
   border: 0;
   border-top: 1px solid var(--border);
@@ -1297,12 +1397,11 @@ a.row:focus-visible .row-arrow {
 .project-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
+  gap: 12px 20px;
   align-items: start;
 }
 .project-thumb {
-  display: none;
-  width: 128px;
+  width: 112px;
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   overflow: hidden;
@@ -1314,7 +1413,7 @@ a.row:focus-visible .row-arrow {
     grid-template-columns: 128px 1fr;
   }
   .project-thumb {
-    display: block;
+    width: 128px;
   }
 }
 
@@ -2151,6 +2250,152 @@ a.row:focus-visible .row-arrow {
   stroke: var(--accent);
 }
 
+/* ── Project figures (components/ProjectFigures.tsx) ───────────────────── */
+.fig {
+  background: var(--surface);
+}
+.fig * {
+  vector-effect: non-scaling-stroke;
+}
+.fig-line,
+.fig-box {
+  stroke: var(--text-hint);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fig-line {
+  fill: none;
+}
+.fig-box {
+  fill: var(--bg);
+}
+.fig-faint {
+  opacity: 0.5;
+}
+.fig-dash {
+  stroke-dasharray: 3 4;
+}
+.fig-dot {
+  fill: var(--text-hint);
+}
+.fig-fill {
+  fill: var(--text-hint);
+  opacity: 0.55;
+}
+.fig-fill-hot {
+  fill: var(--accent);
+}
+.fig-hot {
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+.fig-thick {
+  stroke-width: 3;
+}
+.fig-label {
+  font-size: 6.4px;
+  fill: var(--text-muted);
+}
+.fig-label-hot {
+  fill: var(--accent);
+}
+.fig-thumb .fig-label {
+  display: none;
+}
+@media (max-width: 639px) {
+  .fig-label {
+    display: none;
+  }
+}
+/* Hovering a project row redraws its highlighted line once. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-row:hover .fig-draw {
+    stroke-dasharray: 1;
+    animation: fig-draw 700ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+}
+@keyframes fig-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── Home: the pipeline strip (components/PipelineStrip.tsx) ────────────── */
+.strip svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.strip-narrow {
+  display: none !important;
+}
+@media (max-width: 639px) {
+  .strip-wide {
+    display: none !important;
+  }
+  .strip-narrow {
+    display: block !important;
+  }
+}
+.strip-track {
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+.strip-stage {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+}
+.strip-tray {
+  fill: none;
+  stroke: var(--accent);
+  stroke-dasharray: 3 4;
+}
+.strip-label {
+  font-size: 12.5px;
+  fill: var(--text-muted);
+}
+.strip-row {
+  fill: var(--text-hint);
+  transform: translateX(var(--x));
+}
+.strip-bad {
+  fill: var(--accent);
+  transform: translate(var(--x), var(--drop));
+}
+/* Plays once, in under five seconds, then rests. Replay restarts it. */
+@media (prefers-reduced-motion: no-preference) {
+  .strip-row {
+    animation: strip-run var(--t) linear var(--d) backwards;
+  }
+  .strip-bad {
+    animation: strip-catch calc(var(--t) * 1.515) linear var(--d) backwards;
+  }
+}
+@keyframes strip-run {
+  from {
+    transform: translateX(-16px);
+  }
+}
+@keyframes strip-catch {
+  from {
+    fill: var(--text-hint);
+    transform: translate(-16px, 0);
+  }
+  66% {
+    fill: var(--text-hint);
+    transform: translate(var(--x), 0);
+  }
+  72% {
+    fill: var(--accent);
+    transform: translate(var(--x), 0);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+}
+
 /* ── Site background (canvas, see components/SiteBackground.tsx) ───────── */
 /* Fixed behind every page. Full strength in the side margins, dimmed behind
    the 760px reading column so text always stays easy to read. */
@@ -2163,7 +2408,7 @@ a.row:focus-visible .row-arrow {
   pointer-events: none;
   opacity: 0;
   transition: opacity 900ms ease-out;
-  --column-dim: rgba(0, 0, 0, 0.32);
+  --column-dim: rgba(0, 0, 0, 0.16);
   -webkit-mask-image: linear-gradient(
     to right,
     #000 0,
@@ -2193,7 +2438,7 @@ a.row:focus-visible .row-arrow {
     mask-image: none;
   }
   .site-bg[data-ready="true"] {
-    opacity: 0.32;
+    opacity: 0.22;
   }
 }
 
@@ -2207,7 +2452,11 @@ a.row:focus-visible .row-arrow {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    /* "none", not a tiny duration: the default transition-property is "all",
+       so any non-zero duration here would make every element animate every
+       change, and Mermaid would measure its diagrams mid-transition. */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

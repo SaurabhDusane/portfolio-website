@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CalendarDays, FileText } from "lucide-react";
 import { FaGithub, FaLinkedin, FaMedium, FaXTwitter } from "react-icons/fa6";
 import { contactInfo, personalInfo } from "@/data";
 import ContactForm from "./ContactForm";
 import CopyEmail from "@/components/CopyEmail";
 import LocalTime from "@/components/LocalTime";
-import { resumeUpdated } from "@/lib/assets";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -22,7 +22,6 @@ const elsewhere = [
 ];
 
 export default function ContactPage() {
-  const resumeDate = resumeUpdated(personalInfo.resumePath);
   return (
     <div className="page">
       <h1 className="t-h1">Contact</h1>
@@ -52,9 +51,9 @@ export default function ContactPage() {
           <li>{contactInfo.degree}</li>
         </ul>
         <div className="mt-4 flex flex-wrap gap-3">
-          <a href={personalInfo.resumePath} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-            <FileText size={14} /> Download resume
-          </a>
+          <Link href="/resume" className="btn btn-secondary btn-sm">
+            <FileText size={14} /> Resume
+          </Link>
           <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
             <FaLinkedin size={14} /> LinkedIn
           </a>
@@ -63,7 +62,6 @@ export default function ContactPage() {
               <CalendarDays size={14} /> Book a 20-minute call
             </a>
           )}
-          {resumeDate && <span className="t-small self-center">Resume updated {resumeDate}</span>}
         </div>
       </aside>
 
@@ -71,7 +69,6 @@ export default function ContactPage() {
         <ContactForm
           formspreeId={personalInfo.formspreeId}
           email={personalInfo.email}
-          resumePath={personalInfo.resumePath}
           replyTime={contactInfo.replyTime}
           bookingUrl={contactInfo.bookingUrl}
         />

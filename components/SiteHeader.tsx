@@ -98,14 +98,9 @@ export default function SiteHeader() {
             <Search size={18} />
           </button>
           <ThemeToggle />
-          <a
-            href={personalInfo.resumePath}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-secondary btn-sm hidden sm:inline-flex ml-2"
-          >
+          <Link href="/resume" className="btn btn-secondary btn-sm hidden sm:inline-flex ml-2">
             Resume
-          </a>
+          </Link>
           <button
             type="button"
             className="icon-btn sm:hidden"
@@ -139,15 +134,15 @@ export default function SiteHeader() {
               </li>
             ))}
             <li>
-              <a
-                href={personalInfo.resumePath}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/resume"
+                onClick={() => setMenuOpen(false)}
+                aria-current={isActive("/resume") ? "page" : undefined}
                 className="block py-3 text-[16px]"
-                style={{ color: "var(--text-muted)" }}
+                style={{ color: isActive("/resume") ? "var(--text)" : "var(--text-muted)" }}
               >
                 Resume
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>
