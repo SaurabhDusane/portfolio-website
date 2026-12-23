@@ -1,0 +1,65 @@
+name: Resume PDFs
+
+# Keeps the resume PDFs matching the site. When a change that can affect the
+# resume reaches main, this builds the site, remakes the PDFs whose page
+# changed (scripts/resume-pdfs.mjs) and commits them to main. Vercel then
+# deploys that commit. If a resume no longer fits on one page, the run fails
+# and the existing PDFs stay as they are.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - "lib/**"
+      - "app/resume/**"
+      - "app/layout.tsx"
+      - "app/globals.css"
+      - "components/Resume*"
+      - "public/resume*.pdf"
+      - "scripts/resume-pdfs.mjs"
+      - "package-lock.json"
+      - ".github/workflows/resume-pdfs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: resume-pdfs
+  cancel-in-progress: true
+
+jobs:
+  remake:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+        env:
+          SITE_OFFLINE: "1"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run resume:pdfs
+      - run: npm run check:assets
+
+      - name: Commit the new PDFs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A public/resume*.pdf data/resume-pdfs.json
+          if git diff --cached --quiet; then
+            echo "The PDFs already match the site; nothing to commit."
+          else
+            git commit -q -m "Remake the resume PDFs"
+            # Someone may have pushed while this ran.
+            git pull -q --rebase origin "$GITHUB_REF_NAME"
+            git push -q origin "HEAD:$GITHUB_REF_NAME"
+            echo "New resume PDFs committed to $GITHUB_REF_NAME."
+          fi

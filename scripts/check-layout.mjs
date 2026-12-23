@@ -3,7 +3,7 @@
  * Layout QA for the static export in ./out (run `npm run build` first).
  *
  * Serves ./out locally, then opens every route from sitemap.xml (plus the 404
- * page) at phone, tablet and desktop widths in both themes, and fails if it
+ * page and the focused resumes) at phone, tablet and desktop widths in both themes, and fails if it
  * finds any of:
  *   - horizontal page scroll
  *   - visible elements extending past the right edge of the viewport
@@ -77,6 +77,10 @@ const base = `http://localhost:${server.address().port}`;
 const sitemap = fs.readFileSync(path.join(OUT, "sitemap.xml"), "utf8");
 const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname || "/");
 routes.push("/this-page-does-not-exist");
+// The focused resumes are kept out of the sitemap, but should look right too.
+if (fs.existsSync(path.join(OUT, "resume"))) {
+  routes.push(...fs.readdirSync(path.join(OUT, "resume")).filter((f) => f.endsWith(".html")).map((f) => `/resume/${f.slice(0, -5)}`));
+}
 
 const problems = [];
 const report = (where, msg) => problems.push(`${where}: ${msg}`);

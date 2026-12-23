@@ -30,6 +30,7 @@ npm run typecheck
 npm run build
 npm run check:assets   # missing files, resume and image sizes, photo metadata
 npm run check:layout   # needs a build in ./out
+npm run check:resume   # every resume version fits on one page; needs a build
 npm run check:links    # outside links (Medium, GitHub, ...); needs a build
 npm run check:lighthouse  # Lighthouse on the main pages; needs a build
 ```
@@ -38,7 +39,7 @@ npm run check:lighthouse  # Lighthouse on the main pages; needs a build
 404 page) at phone, tablet and desktop widths in light and dark mode. It fails on
 horizontal scroll, content past the viewport edge, clipped text, broken images,
 diagrams that never render, console errors and dead internal links. CI
-(`.github/workflows/ci.yml`) runs all five on every push to `main` and every pull request.
+(`.github/workflows/ci.yml`) runs the first six on every push to `main` and every pull request.
 `.github/workflows/weekly-check.yml` runs the link and Lighthouse checks every Monday and
 opens (or updates) a GitHub issue labelled `site-health` when something needs a look.
 
@@ -67,8 +68,13 @@ masked.
 ## Images and resume
 
 See [ASSETS.md](ASSETS.md). In short: upload files to `uploads/` on GitHub with names like
-`resume.pdf`, `avatar.jpg`, `project-guardian.jpg` or `logo-cis.svg`, and a GitHub Action
+`avatar.jpg`, `project-guardian.jpg` or `logo-cis.svg`, and a GitHub Action
 resizes them, strips photo metadata and opens a pull request.
+
+The resume PDFs are made from the site's data by the **Resume PDFs** action
+(`.github/workflows/resume-pdfs.yml`) after each change reaches `main`. Besides the general
+one there are versions for data engineering, machine learning and AI roles, set up in
+`data/resume.ts`.
 
 ## Editing content
 
@@ -140,8 +146,8 @@ questions are capped at 400 characters.
 The site address and the email each live in one place, so moving is mostly settings:
 
 1. **Domain.** Add it in Vercel (Project → Settings → Domains), follow the DNS steps it
-   shows, and redeploy. Canonical URLs, the sitemap, the RSS feed, the share images and
-   the address on `/resume` all follow it.
+   shows, and redeploy. Canonical URLs, the sitemap, the RSS feed and the share
+   images all follow it. For the address on the resume, change `website` in `data/personal.ts`.
 2. **Email.** Set up an address on the domain that forwards to the inbox you read (your
    registrar's email forwarding, or Cloudflare Email Routing, both free). Then change
    `email` in `data/personal.ts`; every page, the contact form and `/resume` use it.

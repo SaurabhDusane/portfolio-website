@@ -1,21 +1,36 @@
 import { personalInfo, experiences, education, skillCategories, awards, projects, aboutLine } from "@/data";
 import { contactInfo } from "@/data/contact";
 import { repoUrl } from "@/data/projects";
+import type { ResumeFocus } from "@/data/resume";
 
 /**
  * The resume as data, assembled from the same files as the rest of the site,
  * so /resume can never disagree with the pages. Used by the page and by its
- * "copy as plain text" button.
+ * "copy as plain text" button. A focus (data/resume.ts) changes the headline
+ * and the order, never the facts.
  */
 
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
 
-export function resumeData() {
+/** Sort by a list that must name every item once, so a typo or a new entry can't silently drop one. */
+function inOrder<T>(items: T[], key: (item: T) => string, order: string[], what: string): T[] {
+  const names = items.map(key);
+  const wrong = [...names.filter((n) => !order.includes(n)), ...order.filter((n) => !names.includes(n))];
+  if (wrong.length || order.length !== names.length) {
+    throw new Error(`data/resume.ts: "${what}" must list each of these once: ${names.join(", ")}. Check: ${wrong.join(", ") || "duplicates"}.`);
+  }
+  return [...items].sort((a, b) => order.indexOf(key(a)) - order.indexOf(key(b)));
+}
+
+export function resumeData(focus?: ResumeFocus) {
+  const selected = projects.filter((p) => p.featured);
+  const lead = focus?.leadSkills ?? [];
+  const rank = (skill: string) => (lead.includes(skill) ? lead.indexOf(skill) : lead.length);
   return {
     name: personalInfo.name,
-    role: personalInfo.role,
+    role: focus?.role ?? personalInfo.role,
     summary: aboutLine,
-    looking: `${contactInfo.roles} · ${contactInfo.roleTypes}`,
+    looking: `${focus?.looking ?? contactInfo.roles} · ${contactInfo.roleTypes}`,
     eligibility: `${contactInfo.workAuthorization} · ${contactInfo.relocation}`,
     contact: [
       { label: personalInfo.email, href: `mailto:${personalInfo.email}` },
@@ -30,16 +45,14 @@ export function resumeData() {
       location: e.location,
       bullets: e.bullets,
     })),
-    projects: projects
-      .filter((p) => p.featured)
-      .map((p) => ({
-        title: p.title,
-        year: p.year,
-        summary: p.summary,
-        stat: p.stat,
-        stack: p.techStack.slice(0, 5).join(", "),
-        url: repoUrl(p),
-      })),
+    projects: (focus ? inOrder(selected, (p) => p.slug, focus.projects, `${focus.slug}.projects`) : selected).map((p) => ({
+      title: p.title,
+      year: p.year,
+      summary: p.summary,
+      stat: p.stat,
+      stack: p.techStack.slice(0, 5).join(", "),
+      url: repoUrl(p),
+    })),
     education: education.map((e) => ({
       degree: e.degree,
       school: e.school,
@@ -47,7 +60,10 @@ export function resumeData() {
       gpa: e.gpa,
       coursework: e.coursework,
     })),
-    skills: skillCategories.map((c) => ({ title: c.title, skills: c.skills.join(", ") })),
+    skills: (focus
+      ? inOrder(skillCategories, (c) => c.title, focus.skillGroups, `${focus.slug}.skillGroups`)
+      : skillCategories
+    ).map((c) => ({ title: c.title, skills: [...c.skills].sort((a, b) => rank(a) - rank(b)).join(", ") })),
     awards: awards.map((a) => ({ title: a.title, detail: a.detail, year: a.year })),
   };
 }

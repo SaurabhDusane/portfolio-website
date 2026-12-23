@@ -3,7 +3,7 @@
  *
  * Fails with a plain-English message when:
  *   - a data file or page points at a file that isn't in /public
- *   - the resume is missing, isn't a PDF, or is over 1 MB
+ *   - a resume PDF is missing, isn't a PDF, or is over 1 MB
  *   - an image is over its folder's size budget, or can't be read
  *   - a photo still carries camera metadata (EXIF/XMP, which can include GPS location)
  *   - an SVG logo contains scripts or event handlers
@@ -16,7 +16,6 @@ import sharp from "sharp";
 
 const ROOT = process.cwd();
 const PUBLIC = path.join(ROOT, "public");
-const RESUME = "/resume.pdf";
 const KB = 1024;
 
 // Size budgets by folder (first match wins).
@@ -50,23 +49,23 @@ for (const file of sources) {
   const text = fs.readFileSync(file, "utf8");
   for (const m of text.matchAll(refRe)) {
     const url = m[1];
-    if (url === RESUME) continue; // checked on its own below
     if (!fs.existsSync(path.join(PUBLIC, url))) {
       fail(`${rel(file)} points at "${url}", but there is no public${url}. Add the file or fix the path.`);
     }
   }
 }
 
-// 2. The resume.
-const resumeFile = path.join(PUBLIC, RESUME);
-if (!fs.existsSync(resumeFile)) {
-  fail(`The resume is missing. It must be at public${RESUME} (upload it to uploads/ or add it there directly).`);
-} else {
-  const buf = fs.readFileSync(resumeFile);
-  if (buf.subarray(0, 5).toString("latin1") !== "%PDF-") fail(`public${RESUME} isn't a PDF. Export the resume as PDF.`);
-  if (buf.length > 1024 * KB) {
-    fail(`public${RESUME} is ${fmt(buf.length)}; keep it under 1 MB (export with "reduce file size" or fewer images).`);
+// 2. The resume PDFs: the general one, and one for each focus in data/resume.ts.
+const focusSlugs = [...fs.readFileSync(path.join(ROOT, "data/resume.ts"), "utf8").matchAll(/^\s+slug: "([^"]+)"/gm)].map((m) => m[1]);
+for (const name of ["resume.pdf", ...focusSlugs.map((slug) => `resume-${slug}.pdf`)]) {
+  const file = path.join(PUBLIC, name);
+  if (!fs.existsSync(file)) {
+    fail(`public/${name} is missing. Make it with: npm run build && npm run resume:pdfs`);
+    continue;
   }
+  const buf = fs.readFileSync(file);
+  if (buf.subarray(0, 5).toString("latin1") !== "%PDF-") fail(`public/${name} isn't a PDF. Remake it with: npm run build && npm run resume:pdfs`);
+  if (buf.length > 1024 * KB) fail(`public/${name} is ${fmt(buf.length)}; it should be under 1 MB.`);
 }
 
 // 3. Images under /public: budget, readable, no camera metadata, safe SVGs.
@@ -109,4 +108,4 @@ if (problems.length) {
   console.error("\nSee ASSETS.md for where each file goes and the size limits.");
   process.exit(1);
 }
-console.log("✓ assets: every referenced file exists, the resume is a PDF under 1 MB, images are within budget with no camera metadata");
+console.log("✓ assets: every referenced file exists, the resumes are PDFs under 1 MB, images are within budget with no camera metadata");

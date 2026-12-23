@@ -37,6 +37,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run check:layout
 
+      # Every version of the resume must fit on one page.
+      - run: npm run check:resume
+
       # Screenshot tests: the main pages compared with tests/screens/__screenshots__.
       # If a change is intended, run the "Update screenshots" workflow on the branch.
       - run: npm run test:screens
