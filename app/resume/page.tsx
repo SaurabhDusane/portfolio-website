@@ -52,6 +52,7 @@ export default function ResumePage() {
           </p>
           <p className="resume-summary">{r.summary}</p>
           <p className="resume-looking">{r.looking}</p>
+          <p className="resume-looking">{r.eligibility}</p>
         </header>
 
         <Section title="Experience">
