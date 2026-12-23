@@ -5,8 +5,11 @@ import { defineConfig } from "@playwright/test";
  * compared with the saved ones in tests/screens/__screenshots__. Run on the
  * static export, so build first, with SITE_OFFLINE=1 like CI does.
  *
- * To accept intended changes: npm run test:screens:update (or run the
- * "Update screenshots" workflow on the branch), then commit the new images.
+ * The saved images come from GitHub's CI runner. Another machine or Chrome
+ * version spaces text slightly differently and will report differences, so to
+ * accept intended changes run the "Update screenshots" workflow on the branch
+ * (or commit the "-actual" images from a failed run's screenshot-diffs
+ * artifact) rather than images made locally.
  */
 export default defineConfig({
   testDir: "tests/screens",

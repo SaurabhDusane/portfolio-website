@@ -59,8 +59,8 @@ the run fails and the before/after/diff images are attached to it as
 
 When the change is intended, accept it with the **Update screenshots** workflow
 (Actions tab → Update screenshots → Run workflow on your branch), which re-takes and
-commits the images; then re-run CI. Locally: `SITE_OFFLINE=1 npm run build`, then
-`npm run test:screens:update`. `SITE_OFFLINE=1` skips the GitHub lookups at build time so
+commits the images. Don't commit images made on your own machine: fonts are spaced
+slightly differently there, so CI would fail. `SITE_OFFLINE=1` skips the GitHub lookups at build time so
 every build looks the same; elements marked `data-volatile` (like the live clock) are
 masked.
 
