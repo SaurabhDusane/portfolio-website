@@ -481,7 +481,7 @@ export const projects: Project[] = [
     techStack: ["IoT", "ESP32", "TensorFlow Lite", "Edge AI"],
     githubLink: "https://github.com/SaurabhDusane",
     highlights: ["3rd place globally in the AVEVA EcoTech Emerge Challenge", "A central controller coordinating ESP32 sensor nodes and combining soil-moisture, temperature, and humidity readings", "Quantized TensorFlow Lite models running on the device"],
-    year: 2023,
+    year: 2025,
   },
   {
     id: 9,
