@@ -14,6 +14,8 @@ export const personalInfo = {
   /** One-line status shown under the intro. Set to "" to hide it. */
   availability: "Open to ML, AI, and data engineering roles",
   email: "sdusane1@asu.edu",
+  /** The public address, as printed on the resume. If it changes, remake public/resume.pdf too. */
+  website: "https://portfolio-website-two-sigma-63.vercel.app",
   github: "https://github.com/SaurabhDusane",
   linkedin: "https://www.linkedin.com/in/saurabh-dusane",
   medium: "https://medium.com/@saurndusane13",
