@@ -198,6 +198,71 @@ const synthSurvey = (
   </>
 );
 
+/* Can I Go: the work is placed before a finish-by mark that sits one day ahead of the deadline. */
+const canIGo = (
+  <>
+    <line x1={24} y1={106} x2={296} y2={106} className="fig-line" />
+    {range(7).map((i) => (
+      <line key={i} x1={40 + i * 40} y1={102} x2={40 + i * 40} y2={110} className="fig-line" />
+    ))}
+    {[48, 88, 128].map((x) => (
+      <rect key={x} x={x} y={80} width={24} height={20} rx={3} className="fig-box" />
+    ))}
+    <line x1={200} y1={106} x2={200} y2={52} className="fig-line fig-hot fig-draw" pathLength={1} />
+    <path d="M200 52 L222 60 L200 68 Z" className="fig-fill-hot" />
+    <line x1={240} y1={106} x2={240} y2={52} className="fig-line fig-dash" />
+    <Label x={100} y={66}>work</Label>
+    <Label x={200} y={126} hot>finish by</Label>
+    <Label x={240} y={42}>due</Label>
+  </>
+);
+
+/* Sprint Chat Tracker: a chat message, the four fields read from it, and the chart they add up to. */
+const sprintChat = (
+  <>
+    <path d="M28 64 H92 A6 6 0 0 1 98 70 V100 A6 6 0 0 1 92 106 H52 L40 118 V106 H28 A6 6 0 0 1 22 100 V70 A6 6 0 0 1 28 64 Z" className="fig-box" />
+    <line x1={34} y1={78} x2={86} y2={78} className="fig-line fig-faint" />
+    <line x1={34} y1={90} x2={70} y2={90} className="fig-line fig-faint" />
+    <line x1={98} y1={85} x2={126} y2={85} className="fig-line fig-hot fig-draw" pathLength={1} />
+    {range(4).map((i) => (
+      <g key={i}>
+        <rect x={126} y={51 + i * 18} width={60} height={14} rx={2.5} className="fig-box" />
+        <rect x={130} y={55 + i * 18} width={6} height={6} rx={1} className="fig-fill-hot" />
+        <line x1={142} y1={58 + i * 18} x2={[176, 158, 168, 180][i]} y2={58 + i * 18} className="fig-line fig-faint" />
+      </g>
+    ))}
+    <line x1={186} y1={85} x2={220} y2={85} className="fig-line" />
+    <line x1={224} y1={120} x2={298} y2={120} className="fig-line" />
+    {[34, 54, 24, 44].map((h, i) => (
+      <rect key={i} x={230 + i * 17} y={120 - h} width={11} height={h} rx={1.5} className="fig-box" />
+    ))}
+    <Label x={60} y={140}>message</Label>
+    <Label x={156} y={140} hot>four fields</Label>
+    <Label x={261} y={140}>dashboard</Label>
+  </>
+);
+
+/* ServiceHub: two requests for one slot; the calendar takes the first and turns the second away. */
+const serviceHub = (
+  <>
+    <rect x={186} y={34} width={104} height={104} rx={4} className="fig-box" />
+    {range(3).map((i) => (
+      <line key={i} x1={186} y1={60 + i * 26} x2={290} y2={60 + i * 26} className="fig-line fig-faint" />
+    ))}
+    <rect x={192} y={65} width={92} height={16} rx={2.5} className="fig-fill-hot" />
+    <rect x={28} y={46} width={48} height={24} rx={4} className="fig-box" />
+    <rect x={28} y={102} width={48} height={24} rx={4} className="fig-box" />
+    <path d="M76 58 C120 58 130 73 186 73" className="fig-line fig-hot fig-draw" pathLength={1} />
+    <path d="M76 114 C104 114 112 98 142 88" className="fig-line fig-dash" />
+    <path d="M147 80 L157 90 M157 80 L147 90" className="fig-line" />
+    <Label x={52} y={60.5}>Ana</Label>
+    <Label x={52} y={116.5}>Ben</Label>
+    <Label x={122} y={46} hot>booked</Label>
+    <Label x={132} y={116}>refused</Label>
+    <Label x={238} y={154}>one slot</Label>
+  </>
+);
+
 /* Judge AI: several base models, one model stacked on top of them. */
 const judge = (
   <>
@@ -282,6 +347,18 @@ export const figures: Record<string, ProjectFigure> = {
   synthsurvey: {
     caption: "Each made-up respondent answers the same form, and every row they produce carries a synthetic tag.",
     art: synthSurvey,
+  },
+  "can-i-go": {
+    caption: "Work is planned to finish a day before it’s due. That spare day is what makes “can I go?” an easy yes.",
+    art: canIGo,
+  },
+  "sprint-chat-tracker": {
+    caption: "One chat message becomes four fields, and the dashboard adds them up.",
+    art: sprintChat,
+  },
+  servicehub: {
+    caption: "Two people ask for the same slot at the same moment. The database takes one and refuses the other.",
+    art: serviceHub,
   },
   "judge-ai": { caption: "Several models each read the case; one more learns how to weigh their answers.", art: judge },
   "indiakanoon-scraper": {
