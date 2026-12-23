@@ -273,6 +273,78 @@ export const projects: Project[] = [
     },
   },
   {
+    id: 12,
+    slug: "desktop-ai-agent",
+    title: "Desktop AI Agent",
+    description:
+      "A Windows assistant that runs on local models through Ollama. It can see which windows are open, bring one to the front, click a button or fill in a field, but every action goes through one permission check first. Reading is allowed, changes need a yes, and every click and text entry asks again. In progress.",
+    summary: "A Windows assistant on local models that can click and type in other apps, but has to ask first, every time.",
+    stat: "Every click and text entry needs approval",
+    tracks: ["ai"],
+    techStack: ["Python", "PySide6", "Ollama", "Agents"],
+    githubLink: "https://github.com/SaurabhDusane/desktop-ai-agent",
+    keyNumbers: [{ value: "9", label: "tools for the model" }, { value: "5", label: "risk levels" }, { value: "4", label: "tool rounds per reply, max" }],
+    year: 2026,
+    // Written from the code on the repository's main branch (e8dbabb), not
+    // from its roadmap. Recount the tools and rounds when that code changes.
+    caseStudy: {
+      problem:
+        "A model that can use your computer is useful, and it’s also a program that sometimes misreads things, with access to your apps. This project is about that risk: what has to sit between the model and the desktop so that a wrong answer doesn’t turn into a wrong click.",
+      context: [
+        "Windows first, with a PySide6 chat window and models running locally in Ollama",
+        "It works through UI Automation, the interface Windows gives accessibility tools, so it acts on named buttons and fields rather than screen positions",
+        "Nine tools: listing and inspecting windows, focusing one, clicking, entering text, opening an app, and three for looking up what’s on the desktop",
+        "The model never gets a shell or free use of the mouse and keyboard, and it can open only three apps: Notepad, Calculator and File Explorer",
+      ],
+      approach:
+        "The model can only ask. Each request goes to a single registry, which checks the arguments, looks up how risky the tool is, and then runs it, asks the user, or refuses. A refusal goes back to the model as an error, so it’s told plainly that nothing happened.\n\nAround that sit a scheduler that runs reads side by side but changes one at a time, a dashboard showing each step as it happens, a read-only mode, and an emergency stop that blocks every tool until the app is restarted.",
+      architecture: {
+        description: "The path every tool request takes.",
+        mermaid: `flowchart LR
+  M[Local model] -->|asks for a tool| C[Check the arguments]
+  C --> P{How risky?}
+  P -->|only reads| R[Check again, then run]
+  P -->|changes something| A[Ask the user]
+  P -->|blocked| D[Refuse]
+  A -->|yes| R
+  A -->|no| D
+  R --> L[(Audit log)]
+  D --> L`,
+      },
+      decisions: [
+        {
+          title: "Ask every time for clicks and typing",
+          detail:
+            "Clicking and entering text can’t be approved in advance, not even for one session. The dialog shows the tool and its exact arguments, No is the default button, and a request left for two minutes counts as a no.",
+        },
+        {
+          title: "Check again after the yes",
+          detail:
+            "Things can change while a dialog is open. The rules are checked a second time just before the tool runs, so pressing emergency stop during an approval still blocks the action.",
+        },
+        {
+          title: "Refuse to guess",
+          detail:
+            "If a request matches two windows or two buttons, nothing is clicked. The model gets an error saying how many matched, and has to be more specific.",
+        },
+        {
+          title: "Keep a log that shows edits",
+          detail:
+            "Each line of the audit log includes a hash of the one before it, and the app won’t add to a log that fails the check. That reveals an edited line. It wouldn’t stop someone who rewrote the whole file, and the README says so.",
+        },
+      ],
+      results: [
+        "One path from the model to the desktop, with the same checks for every tool",
+        "About 80 tests covering permissions, approvals, the scheduler and the audit log, run on Windows and Linux",
+        "The tests use stand-ins for real Windows apps, so they cover the rules, not how well a model uses them",
+      ],
+      futureWork: [
+        "Record a full run on a Windows desktop with a local model",
+        "Let a local vision model read a screenshot when asked; the first version is in an open pull request",
+      ],
+    },
+  },
+  {
     id: 1,
     slug: "agent-compare",
     title: "agent-compare",

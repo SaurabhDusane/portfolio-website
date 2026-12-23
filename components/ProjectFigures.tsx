@@ -127,6 +127,29 @@ const fp8 = (
   </>
 );
 
+/* desktop-ai-agent: reads go straight through, clicks and typing wait for a yes, the rest stops. */
+const desktopAgent = (
+  <>
+    <line x1={64} y1={90} x2={104} y2={90} className="fig-line" />
+    <path d="M126 77 C126 30 279 30 279 66" className="fig-line" />
+    <line x1={148} y1={90} x2={258} y2={90} className="fig-line fig-hot fig-draw" pathLength={1} />
+    <line x1={126} y1={103} x2={126} y2={138} className="fig-line fig-dash" />
+    <line x1={114} y1={138} x2={138} y2={138} className="fig-line" />
+    <rect x={20} y={77} width={44} height={26} rx={4} className="fig-box" />
+    <rect x={104} y={77} width={44} height={26} rx={4} className="fig-box" />
+    <circle cx={203} cy={90} r={14} className="fig-box fig-hot" />
+    <path d="M197 90 L201.5 94.5 L209.5 85.5" className="fig-line fig-hot" />
+    <rect x={258} y={66} width={42} height={48} rx={4} className="fig-box" />
+    <line x1={258} y1={76} x2={300} y2={76} className="fig-line" />
+    <Label x={42} y={92.5}>model</Label>
+    <Label x={126} y={92.5}>policy</Label>
+    <Label x={203} y={37}>look</Label>
+    <Label x={203} y={118} hot>your yes</Label>
+    <Label x={279} y={126}>desktop</Label>
+    <Label x={126} y={152}>blocked</Label>
+  </>
+);
+
 /* agent-compare: the same tasks through a hand-written loop and a LangGraph one. */
 const agentCompare = (
   <>
@@ -223,6 +246,10 @@ export const figures: Record<string, ProjectFigure> = {
     art: secScraper,
   },
   "fp8-kvcache": { caption: "Halving the bits per cached value is what shrinks the KV-cache.", art: fp8 },
+  "desktop-ai-agent": {
+    caption: "Looking is allowed, clicks and typing wait for your yes, and anything blocked stops at the policy.",
+    art: desktopAgent,
+  },
   "agent-compare": { caption: "The same tasks go through both versions, so any difference comes from the framework.", art: agentCompare },
   "judge-ai": { caption: "Several models each read the case; one more learns how to weigh their answers.", art: judge },
   "indiakanoon-scraper": {
