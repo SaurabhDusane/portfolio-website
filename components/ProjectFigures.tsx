@@ -263,6 +263,26 @@ const serviceHub = (
   </>
 );
 
+/* Healthcare: past days as bars, a line at today, and the forecast carrying the weekly rhythm on. */
+const weekly = [62, 47, 50, 45, 49, 53, 58];
+const healthcare = (
+  <>
+    {range(14).map((i) => {
+      const h = weekly[i % 7] + ((i * 5) % 7) - 3;
+      return <rect key={i} x={26 + i * 10} y={126 - h} width={6} height={h} rx={1.5} className="fig-box" />;
+    })}
+    <line x1={170} y1={40} x2={170} y2={136} className="fig-line fig-dash" />
+    <path d={`M${range(14).map((i) => `${180 + i * 9} ${126 - weekly[i % 7]}`).join(" L")}`} className="fig-line fig-hot fig-draw" pathLength={1} />
+    {range(14).map((i) => (
+      <circle key={i} cx={180 + i * 9} cy={126 - weekly[i % 7]} r={2.5} className="fig-fill-hot" />
+    ))}
+    <line x1={20} y1={126} x2={304} y2={126} className="fig-line" />
+    <Label x={94} y={146}>past days</Label>
+    <Label x={170} y={32}>today</Label>
+    <Label x={238} y={146} hot>next 14 days</Label>
+  </>
+);
+
 /* Judge AI: several base models, one model stacked on top of them. */
 const judge = (
   <>
@@ -359,6 +379,10 @@ export const figures: Record<string, ProjectFigure> = {
   servicehub: {
     caption: "Two people ask for the same slot at the same moment. The database takes one and refuses the other.",
     art: serviceHub,
+  },
+  "healthcare-resource-optimization": {
+    caption: "The forecast only ever sees the days before today, then carries the weekly pattern forward. Illustrative, not project data.",
+    art: healthcare,
   },
   "judge-ai": { caption: "Several models each read the case; one more learns how to weigh their answers.", art: judge },
   "indiakanoon-scraper": {
