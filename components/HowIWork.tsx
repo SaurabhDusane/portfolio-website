@@ -304,7 +304,7 @@ const PRINCIPLES = [
   {
     id: "interruptions",
     title: "Assume the run will die",
-    body: "Long jobs get interrupted: blocks, captchas, rate limits, preempted cluster jobs. I design so an interruption costs seconds, not the whole run.",
+    body: "Long jobs get interrupted: blocks, rate limits, preempted cluster jobs. I design so an interruption costs seconds, not the whole run.",
     demo: <CheckpointDemo />,
     source: { label: "SEC litigation pipeline", href: "/projects/sec-litigation-scraper" },
   },
