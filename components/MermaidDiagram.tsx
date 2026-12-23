@@ -125,6 +125,7 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
   if (error) {
     return (
       <div
+        data-diagram="failed"
         className="t-small p-4 rounded-xl"
         style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text-hint)" }}
       >

@@ -826,13 +826,13 @@ export const projects: Project[] = [
     earlier: true,
     title: "Multi-Modal Fake News Video Detection",
     description:
-      "I led a team of four building a multi-modal misinformation detector. It combines NLP (entity recognition and sentiment analysis) with computer vision to classify video content.",
-    summary: "A misinformation detector for video that combines NLP (entities, sentiment) with computer vision.",
+      "I led a team of four on a prototype for spotting misinformation in videos. The design reads video frames and their captions together, with an API and a monitoring dashboard around the model. It has no trained model yet, so there are no accuracy results.",
+    summary: "A prototype for spotting misinformation in videos from their frames and captions. It has no trained model yet.",
     stat: "Led a team of four",
     keyNumbers: [{ value: "4", label: "people on the team I led" }],
-    techStack: ["Python", "NLP", "Computer Vision", "TensorFlow", "Scikit-learn", "NER"],
+    techStack: ["Python", "PyTorch", "Computer Vision", "NLP", "OpenCV", "FastAPI"],
     githubLink: "https://github.com/SaurabhDusane",
-    highlights: ["A multi-modal pipeline combining NLP and computer vision", "Entity recognition and sentiment analysis on the text", "Misinformation classification for whole videos"],
+    highlights: ["A design that reads video frames and their captions together", "An API and a monitoring dashboard around the model", "No trained model yet, so no accuracy results"],
     year: 2023,
   },
   {
