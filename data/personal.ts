@@ -14,14 +14,14 @@ export const personalInfo = {
   /** One-line status shown under the intro. Set to "" to hide it. */
   availability: "Open to ML, AI, and data engineering roles",
   email: "sdusane1@asu.edu",
-  /** The public address, as printed on the resume. If it changes, remake public/resume.pdf too. */
+  /** The public address, as printed on the resume. */
   website: "https://portfolio-website-two-sigma-63.vercel.app",
   github: "https://github.com/SaurabhDusane",
   linkedin: "https://www.linkedin.com/in/saurabh-dusane",
   medium: "https://medium.com/@saurndusane13",
   twitter: "https://x.com/SaurabhDusane",
   formspreeId: "xojapzeo",
-  /** Fixed name: replace the file, keep the path (see ASSETS.md). */
+  /** Made from this data by scripts/resume-pdfs.mjs, never by hand (see ASSETS.md). */
   resumePath: "/resume.pdf",
   /** Square profile photo (see ASSETS.md). */
   avatar: "/images/profile/avatar.webp",

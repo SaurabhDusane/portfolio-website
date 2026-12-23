@@ -4,7 +4,6 @@
  * re-encoded without metadata (EXIF/GPS is dropped), moved under /public at its
  * fixed path, and removed from uploads/.
  *
- *   *.pdf                      → public/resume.pdf
  *   avatar|photo|profile.*     → public/images/profile/avatar.webp   (square, 512px)
  *   project-<slug>.*           → public/images/projects/<slug>.webp  (1200×675)
  *   logo-<id>.svg              → public/logos/<id>.svg               (copied as is)
@@ -58,11 +57,7 @@ async function handle(name) {
   }
 
   if (ext === ".pdf") {
-    const buf = fs.readFileSync(src);
-    if (buf.subarray(0, 5).toString("latin1") !== "%PDF-") throw new Error("this isn't a valid PDF.");
-    if (buf.length > 1024 * 1024) throw new Error(`the PDF is ${kb(buf.length)}; keep the resume under 1 MB.`);
-    fs.copyFileSync(src, path.join(PUBLIC, "resume.pdf"));
-    return `resume → \`public/resume.pdf\` (${kb(buf.length)})`;
+    throw new Error("the resume PDFs are made from the site's own data now, so an uploaded one would be replaced. Change the text in data/personal.ts, data/projects.ts or data/contact.ts instead (see ASSETS.md).");
   }
 
   if (/^(avatar|photo|profile|headshot)$/.test(base)) {
@@ -130,7 +125,7 @@ async function handle(name) {
   }
 
   throw new Error(
-    "the name doesn't match a slot. Name it resume.pdf, avatar.jpg, project-<slug>.jpg, video-<slug>.mp4 or logo-<id>.png (see ASSETS.md)."
+    "the name doesn't match a slot. Name it avatar.jpg, project-<slug>.jpg, video-<slug>.mp4 or logo-<id>.png (see ASSETS.md)."
   );
 }
 

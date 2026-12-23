@@ -10,7 +10,6 @@ import CursorRing from "@/components/CursorRing";
 import SiteSearch from "@/components/SiteSearch";
 import { buildSearchIndex } from "@/lib/search-index";
 import { SITE_URL } from "@/lib/site";
-import { personalInfo } from "@/data";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -93,7 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {process.env.VERCEL === "1" && (
           <>
             <Analytics />
-            <TrackClicks resumePath={personalInfo.resumePath} />
+            <TrackClicks />
           </>
         )}
       </body>

@@ -10,6 +10,8 @@
     "check:layout": "node scripts/check-layout.mjs",
     "typecheck": "tsc --noEmit",
     "check:assets": "node scripts/check-assets.mjs",
+    "resume:pdfs": "node scripts/resume-pdfs.mjs",
+    "check:resume": "node scripts/resume-pdfs.mjs --check",
     "process:uploads": "node scripts/process-uploads.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:lighthouse": "node scripts/check-lighthouse.mjs",

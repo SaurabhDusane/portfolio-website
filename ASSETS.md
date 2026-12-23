@@ -1,7 +1,8 @@
 # Images and resume
 
-Every file the site uses has a **fixed name**. Replace the file and the site picks it up;
-no code or data changes. There are two ways to do it.
+Every image the site uses has a **fixed name**. Replace the file and the site picks it up;
+no code or data changes. There are two ways to do it. The resume is different: it's
+[made from the site's data](#the-resume).
 
 ## The easy way: upload to `uploads/`
 
@@ -18,7 +19,6 @@ no code or data changes. There are two ways to do it.
 
 | Name the file | What it becomes | Saved as |
 | --- | --- | --- |
-| anything ending in `.pdf` | The resume (upload one at a time) | `public/resume.pdf` |
 | `avatar.jpg` (or `photo`, `profile`, `headshot`) | Profile photo on Home and About | `public/images/profile/avatar.webp`, 512×512 |
 | `project-<slug>.jpg` | Cover at the top of that project's page | `public/images/projects/<slug>.webp`, 1200×675 |
 | `logo-<id>.svg` or `logo-<id>.png` | Logo in the community list on About | `public/logos/<id>.svg` or `.webp`, 96×96 |
@@ -66,6 +66,32 @@ A pull request opened by the action doesn't start the usual CI run, which is how
 treats its own bot. The action already runs the asset check and a full build before opening
 it, and CI runs again on `main` after you merge.
 
+## The resume
+
+The resume PDFs are made from the same data as the site, so don't edit or upload them.
+Change the text and the PDFs follow:
+
+| To change | Edit |
+| --- | --- |
+| Experience, education, skills, awards, email, site address | `data/personal.ts` |
+| Projects (the four with `featured: true`) | `data/projects.ts` |
+| Roles you're open to, work authorization, relocation | `data/contact.ts` |
+| Headline, project order and skills order of each focused version | `data/resume.ts` |
+
+| Version | Page | PDF |
+| --- | --- | --- |
+| General, linked from the site | `/resume` | `/resume.pdf` |
+| Data engineering | `/resume/data-engineering` | `/resume-data-engineering.pdf` |
+| Machine learning | `/resume/machine-learning` | `/resume-machine-learning.pdf` |
+| AI | `/resume/ai` | `/resume-ai.pdf` |
+
+The focused versions are for sending with applications. The site doesn't link to them and
+they're hidden from search engines, but anyone with the link can open them.
+
+When a change reaches `main`, the **Resume PDFs** action remakes the PDFs it affects and
+commits them, which takes a few minutes. CI fails a pull request if any version would run
+past one page. To make them yourself: `npm run build && npm run resume:pdfs`.
+
 ## By hand
 
 Put the file at its fixed path under `public/` and commit. Keep to these sizes, or CI will
@@ -73,7 +99,6 @@ stop the change with a message saying what to fix:
 
 | File | Size limit | Notes |
 | --- | --- | --- |
-| `public/resume.pdf` | 1 MB | Must be a PDF. The "updated" date shown next to the download button comes from the PDF itself. |
 | `public/images/profile/avatar.webp` | 200 KB | Square. |
 | `public/images/projects/<slug>.webp` | 400 KB | 16:9. A `.jpg` or `.png` with the same name works too. |
 | `public/logos/<id>.svg` | 60 KB | No scripts. A `.webp` or `.png` works too. |
@@ -86,13 +111,14 @@ Photos must have no camera metadata. Uploading through `uploads/` removes it for
 `npm run check:assets` runs on every push and pull request. It fails when:
 
 - a data file or page points at a file that isn't in `public/`,
-- the resume is missing, isn't a PDF, or is over 1 MB,
+- a resume PDF is missing, isn't a PDF, or is over 1 MB,
 - an image is over its size limit or can't be read,
 - a photo still carries EXIF or XMP metadata, which can include GPS location,
 - an SVG contains scripts or event handlers.
 
 ## Notes
 
+- The "PDF updated" date on the resume pages comes from the PDF itself.
 - The resume used to live at `/Resume_Saurabh_Nilesh_Dusane.pdf`. That address now
   redirects to `/resume.pdf` (in `vercel.json` and `netlify.toml`), so links you've
   already shared keep working.
