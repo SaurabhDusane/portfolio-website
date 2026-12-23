@@ -368,6 +368,252 @@ export const projects: Project[] = [
     },
   },
   {
+    id: 13,
+    slug: "synthsurvey",
+    title: "SynthSurvey",
+    description:
+      "Reads a public Google Form, makes up a set of respondents with an LLM, and has each one answer the form in character. It’s for trying out a survey and its analysis before real people see it: nothing is ever submitted to the form, and every row it generates is marked synthetic.",
+    summary: "Generates stand-in answers to any public Google Form, so a survey can be tried out before real people see it.",
+    stat: "Every generated row is marked synthetic",
+    tracks: ["ai"],
+    techStack: ["Python", "Streamlit", "Pydantic", "LLM APIs"],
+    githubLink: "https://github.com/SaurabhDusane/SynthSurvey",
+    keyNumbers: [{ value: "10", label: "question types supported" }, { value: "6", label: "LLM providers" }, { value: "144", label: "tests" }],
+    year: 2026,
+    // Written from the code at 9b222a3. No fidelity score is published in the
+    // repository, so don't add one here until there is.
+    caseStudy: {
+      problem:
+        "It’s hard to test a survey before sending it. You need answers to see whether the export makes sense and the analysis works, and real respondents only give you one try. SynthSurvey produces stand-in answers for that rehearsal, and is careful that nobody mistakes them for the real thing.",
+      context: [
+        "Works from the link to any public Google Form, with no access to the form owner’s account",
+        "Covers ten question types, from short text to checkbox grids; image questions are flagged as unsupported",
+        "One client for six LLM providers, and people bring their own API key",
+        "A four-page Streamlit app: read the form, preview it, generate, export",
+      ],
+      approach:
+        "The form’s questions, options and scales are read into a typed schema. For each respondent, an LLM first writes a persona, with an age, a background, a level of interest and an attitude to the topic, and then answers the questions as that person. The answers are checked against the schema, and anything that doesn’t fit is repaired or asked again.\n\nThe app also reviews the survey itself. Before anything is generated, it flags leading questions, two questions packed into one, and scales with no labels. Afterwards it looks for signs of poor data, such as respondents who give the same rating to everything.",
+      architecture: {
+        description: "From a form link to a labelled dataset.",
+        mermaid: `flowchart LR
+  F[Google Form link] --> S[Read the questions]
+  S --> Q[Plan who answers]
+  Q --> P[Write a persona]
+  P --> A[Answer as that person]
+  A --> V{Fits the form?}
+  V -->|no| A
+  V -->|yes| X[Mark as synthetic, export]`,
+      },
+      decisions: [
+        {
+          title: "Plan the mix in code, not in the prompt",
+          detail:
+            "Asking a model for half women and half men gets you roughly that. So the counts are worked out first and handed to each persona, and the persona is corrected afterwards if the model ignored them.",
+        },
+        {
+          title: "Make the data hard to pass off as real",
+          detail:
+            "Every row it generates is marked synthetic in the export, and stays marked when real answers are added alongside. The JSON export also carries a record of the model, settings and random seed, with a note not to present the data as real.",
+        },
+        {
+          title: "Compare with real answers, question by question",
+          detail:
+            "If you upload real responses, each choice or scale question gets a score from 0 to 100 for how closely the two sets of answers match, weakest first. Free text isn’t scored, and the app says so.",
+        },
+        {
+          title: "Expect long runs to break",
+          detail:
+            "Each response is saved as it arrives, so an interrupted run can pick up where it stopped. If the first ten all fail, the run stops by itself, since that’s usually a bad key or a retired model.",
+        },
+      ],
+      results: [
+        "Turns a form link into a CSV or JSON dataset, with an optional Google Sheets export",
+        "144 tests, run on two Python versions for every change",
+        "No accuracy claim: how closely it matches real respondents depends on the survey, and no comparison is published yet",
+      ],
+      futureWork: ["Score it against a real survey and publish the result", "Put up a hosted demo"],
+    },
+  },
+  {
+    id: 14,
+    slug: "can-i-go",
+    title: "Can I Go?",
+    description:
+      "An assistant skill for students, built for the Cubbie Hackathon. It plans every Canvas assignment to be finished a day before it’s due, so that when a friend asks you to something, the answer is usually yes. It’s a set of written instructions for the Cubbie assistant, not an app.",
+    summary: "An assistant skill that plans Canvas work to finish a day early, so students can say yes to the rest of college.",
+    stat: "Plans to a day before the deadline",
+    tracks: ["ai"],
+    techStack: ["Agents", "Cubbie", "Canvas", "Google Calendar"],
+    githubLink: "https://github.com/SaurabhDusane/can-i-go",
+    keyNumbers: [{ value: "1 day", label: "kept free before every deadline" }, { value: "3", label: "unprompted messages a day, at most" }, { value: "0", label: "scripts or API keys" }],
+    year: 2026,
+    // Written from SKILL.md at 03c80fe. No usage or hackathon result is
+    // published, so don't add one here until there is.
+    caseStudy: {
+      problem:
+        "Students turn down games, trips and nights out because their work always seems to run late. Reminders don’t help much: they say something is due and leave you alone with it. The night before is also the worst time to get stuck, because there’s nobody left to ask.",
+      context: [
+        "Built for Track 1 of the Cubbie Hackathon",
+        "Works through what the assistant already has: Canvas, Google Calendar, photos, memory and reminders",
+        "Helps with time and never with answers: it won’t write or solve graded work",
+      ],
+      approach:
+        "Every assignment gets a finish-by date one day before the real deadline, and all planning aims at that date. The assistant works out how many free hours are left before it, takes away the hours of work still needed, and starts with whatever has the least room. A six-hour project due Friday can come before a one-hour quiz due Wednesday.\n\nAsk it about a party and it treats the event as busy time, works everything out again, and answers yes, yes if you do these two hours on Thursday, or tight, with options. It never tells you not to go.",
+      architecture: {
+        description: "How a question about Friday night gets answered.",
+        mermaid: `flowchart LR
+  E[Can I go?] --> B[Mark it as busy time]
+  C[Canvas and calendar] --> R[Work out the room left on each assignment]
+  B --> R
+  R -->|plenty| Y[Yes]
+  R -->|if you move work| I[Yes, if]
+  R -->|not enough| T[Tight, with options]`,
+      },
+      decisions: [
+        {
+          title: "Rank by room left, not by due date",
+          detail:
+            "The nearest deadline isn’t always the most urgent one. Comparing free hours with hours needed catches the big project that looks far away.",
+        },
+        {
+          title: "Don’t make up estimates",
+          detail:
+            "It uses the time an assignment states, or asks once and remembers. Afterwards it asks how long the work really took and adjusts its next guess for that course.",
+        },
+        {
+          title: "Set limits on the assistant too",
+          detail:
+            "It sends at most three messages a day that nobody asked for, none between 11 pm and 8 am, and adds nothing to a calendar without a yes. If a student stops replying for three days, it pauses.",
+        },
+      ],
+      results: [
+        "One instruction file covering planning, follow-ups, grades, busy weeks and what to do when something fails",
+        "Can be added to Cubbie from the GitHub link",
+        "No usage figures yet",
+      ],
+      futureWork: ["Try it with a few students for a full month and compare finish dates"],
+    },
+  },
+  {
+    id: 15,
+    slug: "sprint-chat-tracker",
+    title: "Sprint Chat Tracker",
+    description:
+      "A sprint tracker with no forms. You tell a chat what you worked on, a language model turns that into a task, hours and a status, and the team’s dashboard fills itself in. Admins can ask for a chart in plain English.",
+    summary: "A sprint tracker where you log work by chatting, and the team’s dashboard fills itself in.",
+    stat: "Work logged by chat, no forms",
+    tracks: ["ai"],
+    techStack: ["TypeScript", "Next.js", "PostgreSQL", "Prisma", "LLM APIs"],
+    githubLink: "https://github.com/SaurabhDusane/sprint-tool",
+    keyNumbers: [{ value: "4", label: "fields read from each message" }, { value: "3", label: "chart types, by asking" }, { value: "0", label: "database queries written by the model" }],
+    year: 2026,
+    // Written from the code at e365e1a. The hosted copy rejects the demo login
+    // shown on its own sign-in page, so there's no demoLink until that's fixed.
+    caseStudy: {
+      problem:
+        "Teams skip standup forms, fill them in vaguely, or make them up on Friday afternoon. The people who need the numbers end up chasing everyone else. Most people will happily tell a teammate what they did, so this starts from that.",
+      context: [
+        "Several teams share one app, and each team sees only its own data",
+        "Members chat; only admins get the dashboard and its charts",
+        "Runs without an API key, using simple built-in rules in place of the model",
+      ],
+      approach:
+        "Each message goes to the model along with the person’s open tasks. The model has to return four things: the task, the hours, the status, and a one-line description. The app checks that shape, matches the task to a real one, and saves the entry with the original message beside it.\n\nBetween sessions it keeps a short summary for each person instead of the whole chat, so it can open with “you had the parser in progress, done or still going?”",
+      architecture: {
+        description: "From a chat message to the dashboard.",
+        mermaid: `flowchart LR
+  M[Chat message] --> L[Model fills in four fields]
+  L --> V{Right shape?}
+  V -->|no, try once more| L
+  V -->|still no| F[Saved for a person to check]
+  V -->|yes| T[Match to an open task]
+  T --> D[Dashboard]`,
+      },
+      decisions: [
+        {
+          title: "Let the model choose a chart, not write a query",
+          detail:
+            "When an admin asks for a chart, the model picks a type, a measure, a grouping and a time range from fixed lists. The app checks that the combination makes sense and runs one of its own prepared queries, so the model’s output never reaches the database as a query.",
+        },
+        {
+          title: "Don’t guess when it can’t read a message",
+          detail:
+            "It tries twice. After that it saves the message with zero hours, marks it as needing review, and tells the person so.",
+        },
+        {
+          title: "Encrypt each team’s API key",
+          detail:
+            "Teams bring their own model and key, and keys are encrypted before they’re stored. Only Anthropic’s models are connected so far.",
+        },
+      ],
+      results: [
+        "A working path from chat message to dashboard, with or without an API key",
+        "Charts by person, task or day, built from a plain-English request",
+      ],
+      futureWork: ["Reopen the hosted demo", "Add automated tests", "Give admins a settings page for the model and key"],
+    },
+  },
+  {
+    id: 16,
+    slug: "servicehub",
+    title: "ServiceHub",
+    description:
+      "A booking marketplace for local services such as tutoring, haircuts and cleaning, built with Ruby on Rails. Customers find a provider, see open times and book. The hard part is making sure two people can’t take the same slot, and here the database enforces that.",
+    summary: "A Rails marketplace for booking local services, where the database itself rules out double bookings.",
+    stat: "Double bookings ruled out by the database",
+    techStack: ["Ruby on Rails", "PostgreSQL", "Sidekiq", "Stripe", "Hotwire"],
+    githubLink: "https://github.com/SaurabhDusane/servicehub-rails",
+    keyNumbers: [{ value: "3", label: "roles: customer, provider, admin" }, { value: "1", label: "active booking per slot, guaranteed" }, { value: "3", label: "background jobs on a schedule" }],
+    year: 2026,
+    // Written from the code at 46bedc0, plus the branch that repairs its tests
+    // (29 pass). Merge that one before this page goes live.
+    caseStudy: {
+      problem:
+        "Two people look at the same free slot and press “book” at the same moment. If the app checks first and saves second, both checks can pass and both bookings go through. It’s easy to miss, because it never happens when one person is testing.",
+      context: [
+        "Three kinds of user, each with their own dashboard and permissions",
+        "Providers and customers can be in different time zones",
+        "Payments go through Stripe, or are simulated when no Stripe key is set",
+      ],
+      approach:
+        "A provider sets weekly hours and any exceptions, and the app turns those into open slots in the provider’s own time zone. The app checks a slot before booking it, to give a clear message. The guarantee comes from PostgreSQL, which refuses to store two active bookings that overlap for the same provider.\n\nWork that doesn’t need to happen while someone waits, such as reminders, review requests and clearing out requests nobody answered, runs in the background on a schedule.",
+      architecture: {
+        description: "What happens when someone books.",
+        mermaid: `flowchart LR
+  H[Weekly hours and exceptions] --> S[Open slots]
+  S --> B[Customer books]
+  B --> D{Database: any overlap?}
+  D -->|yes| N[Refused, pick another time]
+  D -->|no| K[Booking saved]
+  K --> E[Confirmation email]
+  K --> P[Payment]`,
+      },
+      decisions: [
+        {
+          title: "Put the rule in the database",
+          detail:
+            "A check in the app can always lose a race. The rule sits on the bookings table itself, so it holds however many requests arrive at once.",
+        },
+        {
+          title: "Copy the price onto the booking",
+          detail:
+            "The price and deposit are saved with each booking. If the provider changes their rates later, existing bookings keep the price people agreed to.",
+        },
+        {
+          title: "Work without a Stripe account",
+          detail:
+            "With no key set, payments are simulated and marked that way, so the whole flow can be tried on a laptop.",
+        },
+      ],
+      results: [
+        "Search, booking, payment, reviews and an admin area in one app",
+        "29 tests, including one that skips the app’s own check to prove the database rule holds",
+        "A Docker setup with sample accounts for trying it locally",
+      ],
+      futureWork: ["Put up a hosted demo"],
+    },
+  },
+  {
     id: 2,
     slug: "judge-ai",
     title: "Judge AI",
