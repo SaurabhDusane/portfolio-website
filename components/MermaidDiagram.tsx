@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import type { MermaidConfig } from "mermaid";
 
 interface MermaidDiagramProps {
   /** Mermaid source string. */
@@ -10,7 +11,9 @@ interface MermaidDiagramProps {
 /**
  * Client-side mermaid renderer, loaded only on pages that include a diagram.
  * Re-renders on `data-theme` changes (the theme toggle) and on large width
- * changes; left-to-right flowcharts that would shrink too far are stacked. No animation flourishes \u2014 reduced-motion safe.
+ * changes. A flowchart that would shrink too far to read is stacked if it runs
+ * left to right, then drawn compactly if it's still too wide. Nothing animates,
+ * so it is safe with reduced motion.
  */
 export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -27,7 +30,7 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
         const isDark = document.documentElement.getAttribute("data-theme") !== "light";
         // "base" is the only Mermaid theme that honours themeVariables, so both
         // palettes are spelled out here to match the site tokens.
-        mermaid.initialize({
+        const config: MermaidConfig = {
           startOnLoad: false,
           theme: "base",
           securityLevel: "strict",
@@ -42,17 +45,24 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
             tertiaryColor: isDark ? "#1b1815" : "#f3eee8",
             background: "transparent",
           },
-        });
+        };
+        mermaid.initialize(config);
         let { svg: out } = await mermaid.render(`m-${id}`, chart);
 
-        // A wide left-to-right flowchart gets scaled down until its labels are
-        // unreadable. If it would shrink below 80% of its natural size in this
-        // container, render it top-to-bottom instead.
-        const isLR = /^\s*(?:flowchart|graph)\s+LR\b/.test(chart);
-        const naturalWidth = Number(out.match(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+)/)?.[1] ?? 0);
+        // A diagram wider than its container is scaled down, labels included.
+        // Below 80% they get hard to read, so try narrower layouts first.
         const available = (ref.current?.clientWidth ?? 0) - 48; // minus padding
-        if (isLR && naturalWidth > 0 && available > 0 && available / naturalWidth < 0.8) {
-          ({ svg: out } = await mermaid.render(`m-${id}-td`, chart.replace(/^(\s*(?:flowchart|graph))\s+LR\b/, "$1 TD")));
+        const tooSmall = () => {
+          const naturalWidth = Number(out.match(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+)/)?.[1] ?? 0);
+          return naturalWidth > 0 && available > 0 && available / naturalWidth < 0.8;
+        };
+        const stacked = chart.replace(/^(\s*(?:flowchart|graph))\s+LR\b/, "$1 TD");
+        if (stacked !== chart && tooSmall()) {
+          ({ svg: out } = await mermaid.render(`m-${id}-td`, stacked));
+        }
+        if (/^\s*(?:flowchart|graph)\b/.test(chart) && tooSmall()) {
+          mermaid.initialize({ ...config, flowchart: { nodeSpacing: 14, rankSpacing: 32, padding: 8, wrappingWidth: 96 } });
+          ({ svg: out } = await mermaid.render(`m-${id}-compact`, stacked));
         }
         if (!cancelled) {
           setSvg(out);
