@@ -15,7 +15,8 @@ import CaseStudyNav from "@/components/CaseStudyNav";
 import ReadingProgress from "@/components/ReadingProgress";
 import { projectCover } from "@/lib/assets";
 import GuardianDemo from "@/components/GuardianDemo";
-import { loadBench } from "@/lib/bench";
+import { loadBench, loadFailureTest } from "@/lib/bench";
+import FailureTest from "@/components/FailureTest";
 import ProjectVideo from "@/components/ProjectVideo";
 
 /** Projects with a playable demo on their page, shown before the case study. */
@@ -84,6 +85,7 @@ const SECTION_IDS: Record<string, string> = {
   "What’s next": "next",
   Highlights: "highlights",
   "Try it": "try-it",
+  "Failure test": "failure-test",
   Benchmarks: "benchmarks",
   Walkthrough: "walkthrough",
 };
@@ -120,12 +122,14 @@ export default async function ProjectPage({ params }: PageProps) {
   const cover = coverOf(project);
   const Demo = DEMOS[project.slug];
   const bench = project.bench ? await loadBench(project.bench) : null;
+  const failureTest = project.failureTest ? await loadFailureTest(project.failureTest) : null;
 
   // "On this page" entries, in the same order and under the same conditions as the sections below.
   const toc =
     hasContent && cs
       ? [
           project.video && "Walkthrough",
+          failureTest && "Failure test",
           bench && "Benchmarks",
           Demo && "Try it",
           cs.problem?.trim() && "The problem",
@@ -214,6 +218,12 @@ export default async function ProjectPage({ params }: PageProps) {
       {project.video && (
         <Section title="Walkthrough">
           <ProjectVideo video={project.video} />
+        </Section>
+      )}
+
+      {failureTest && (
+        <Section title="Failure test">
+          <FailureTest test={failureTest} />
         </Section>
       )}
 

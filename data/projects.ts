@@ -84,6 +84,8 @@ export interface Project {
   video?: ProjectVideo;
   /** Benchmark results read from the repo at build time (lib/bench.ts); shown once they exist. */
   bench?: BenchSource;
+  /** Guardian's failure test, read from the repo at build time (lib/bench.ts); shown once it exists. */
+  failureTest?: { repo: string; path: string };
   /** Headline numbers for the project page (value + short label). */
   keyNumbers?: { value: string; label: string }[];
   /** Optional outcome bullets, shown on the project page */
@@ -122,18 +124,19 @@ export const projects: Project[] = [
     slug: "guardian",
     title: "Guardian",
     bench: { kind: "guardian-results", repo: "SaurabhDusane/guardian", path: "bench/results.json" },
+    failureTest: { repo: "SaurabhDusane/guardian", path: "bench/failures.json" },
     description:
       "A self-healing maintenance layer that attaches to an existing ETL pipeline. It validates every stage’s output; when a stage goes bad, the bad rows are quarantined (never dropped), consumers keep reading the stage’s last good snapshot or a declared fallback, and the rest of the pipeline keeps running. Once the stage is fixed, its quarantined rows are replayed. An advisory LLM agent can diagnose the failure and propose a verified fix as a draft pull request.",
     summary:
       "A self-healing layer for existing ETL pipelines: it quarantines bad rows, keeps downstream stages running, and lets an LLM diagnose the failure.",
-    stat: "Every row ends up promoted or quarantined, exactly once",
+    stat: "Broken on purpose 189 times without losing a row",
     featured: true,
     tracks: ["data", "ai"],
     techStack: ["Python", "Pandera", "DuckDB", "Parquet", "Dagster", "LLM agents"],
     githubLink: "https://github.com/SaurabhDusane/guardian",
     year: 2026,
-    // Drafted from the repository README. Benchmarks are not published yet, so
-    // no performance numbers are claimed here.
+    // Drafted from the repository README. The stat and the first two results come
+    // from its bench/failures.json: update them if the failure test is run again.
     caseStudy: {
       problem:
         "When one stage of a data pipeline produces bad output, the usual options are both bad: stop the whole run, including stages that never touched the bad data, or let the bad rows flow into the numbers people read the next morning. Guardian handles the space in between: contain the failure, keep everything else running, and help find out why it happened.",
@@ -180,12 +183,14 @@ export const projects: Project[] = [
         },
       ],
       results: [
+        "In 189 deliberate failures, wrong numbers reached the final reports unnoticed 8% of the time, against 25% with checks that stop the run and 62% with no checks",
+        "After each fix, running the day again gave fully correct reports, all 189 times",
         "In the demo, corrupting half of one stage’s output rolls that stage back, keeps all 443 of its rows in quarantine, and reroutes the stage below it so revenue numbers stay current",
         "Repair behaviour tested once per DAG role (source, leaf, fallback-protected and more) under both runners",
         "An evaluation harness that builds a labelled case for every stage and fault type, for both diagnosis and fixes",
       ],
       futureWork: [
-        "Publish overhead, throughput and recovery benchmarks at 10k to 1M rows; the harness is built, but no results are recorded yet",
+        "Catch small, plausible errors, such as every amount being 2% too high, by comparing totals with a second source",
         "Run the diagnosis and fix evaluations against a real model",
       ],
     },

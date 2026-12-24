@@ -77,15 +77,87 @@ function guardianFigures(r: GuardianResults): BenchFigure[] {
     r.series.find((x) => x.measurement === measurement && x.scale === scale && x.config === config)?.median;
 
   const out: BenchFigure[] = [];
-  const overhead = d("overhead", "core", "added_pct");
-  if (overhead !== undefined) out.push({ value: `+${pct(overhead)}`, label: `run time added by Guardian's core at ${rows(scale)} rows` });
+  // Everything switched on, which is how it would be used; the core alone if that wasn't measured.
+  const overhead = d("overhead", "observability", "added_pct") ?? d("overhead", "core", "added_pct");
+  if (overhead !== undefined) out.push({ value: `+${pct(overhead)}`, label: `run time added by Guardian at ${rows(scale)} rows` });
   const outage = d("throughput", "protected_crash", "pct_of_clean");
-  if (outage !== undefined) out.push({ value: pct(outage), label: "of clean throughput while a protected stage is down" });
+  // A crashed stage writes nothing, so an outage run can finish sooner than a clean one. That isn't a speed-up worth claiming.
+  if (outage !== undefined) {
+    out.push({ value: outage >= 100 ? "Full speed" : pct(outage), label: outage >= 100 ? "while a protected stage is down" : "of normal speed while a protected stage is down" });
+  }
   const recovery = median("recovery", "50%");
   if (recovery !== undefined) out.push({ value: secs(recovery), label: `to recover with 50% of a stage's rows quarantined` });
   const shadow = d("shadow", "one", "added_pct");
   if (shadow !== undefined) out.push({ value: `+${pct(shadow)}`, label: "run time with a new version in shadow" });
   return out;
+}
+
+// ─── Guardian's failure test ───────────────────────────────────────────────
+
+/** Guardian's bench/failures.json, written by bench/run_failures.py. */
+interface FailureResults {
+  meta: {
+    quick?: boolean;
+    rows: number;
+    days: number;
+    steps: string[];
+    failures: Record<string, string>;
+    setups: Record<string, string>;
+    git_commit?: string | null;
+    started: string;
+  };
+  ordinary_days: { days: number; days_with_an_alarm: number };
+  cases: { failure: string; outcomes: Record<string, string>; rows_unaccounted: number; correct_after_fix: boolean }[];
+}
+
+export interface FailureTest {
+  total: number;
+  stages: number;
+  kinds: number;
+  days: number;
+  /** One per setup: how often the final reports showed today's, yesterday's or wrong numbers. */
+  setups: { id: string; name: string; today: number; yesterday: number; wrong: number; unnoticed: number }[];
+  correctAfterFix: number;
+  rowsLost: number;
+  ordinaryDays: number;
+  falseAlarms: number;
+  /** The failures behind every wrong report under Guardian, in the test's own words. */
+  missed: string[];
+  provenance: string;
+  sourceUrl: string;
+}
+
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+export async function loadFailureTest(source: { repo: string; path: string }): Promise<FailureTest | null> {
+  if (process.env.SITE_OFFLINE === "1") return null; // see lib/github.ts
+  const branch = await defaultBranch(source.repo);
+  const r = await getJson<FailureResults>(`${RAW}/${source.repo}/${branch}/${source.path}`);
+  if (!r?.cases?.length || r.meta?.quick) return null;
+  const { meta, cases } = r;
+  const count = (setup: string, ...outcomes: string[]) => cases.filter((c) => outcomes.includes(c.outcomes[setup])).length;
+  return {
+    total: cases.length,
+    stages: meta.steps.length,
+    kinds: Object.keys(meta.failures).length,
+    days: meta.days,
+    setups: Object.entries(meta.setups).map(([id, name]) => ({
+      id,
+      name,
+      today: count(id, "correct", "partial"),
+      yesterday: count(id, "yesterday"),
+      wrong: count(id, "wrong_flagged", "wrong_silent"),
+      unnoticed: count(id, "wrong_silent"),
+    })),
+    correctAfterFix: cases.filter((c) => c.correct_after_fix).length,
+    rowsLost: cases.reduce((n, c) => n + c.rows_unaccounted, 0),
+    ordinaryDays: r.ordinary_days.days,
+    falseAlarms: r.ordinary_days.days_with_an_alarm,
+    missed: [...new Set(cases.filter((c) => c.outcomes.guardian.startsWith("wrong")).map((c) => meta.failures[c.failure]))],
+    provenance: [`Run ${shortDate(meta.started)}`, meta.git_commit && `commit ${meta.git_commit.slice(0, 7)}`].filter(Boolean).join(" · "),
+    sourceUrl: `https://github.com/${source.repo}/blob/${branch}/${source.path.replace(/\.json$/, ".md")}`,
+  };
 }
 
 // ─── Entry point ───────────────────────────────────────────────────────────
@@ -102,9 +174,7 @@ export async function loadBench(source: BenchSource): Promise<BenchResults | nul
     const figures = guardianFigures(r);
     if (!figures.length) return null;
     const m = r.meta.machine ?? {};
-    const when = r.meta.finished
-      ? new Date(r.meta.finished).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
-      : undefined;
+    const when = r.meta.finished ? shortDate(r.meta.finished) : undefined;
     const provenance = [
       m.cpu || m.processor ? `Run on ${m.cpu || m.processor}${m.memory_gb ? `, ${m.memory_gb} GB RAM` : ""}` : undefined,
       when,

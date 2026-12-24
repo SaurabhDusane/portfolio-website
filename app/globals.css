@@ -1519,6 +1519,75 @@ a.row:focus-visible .row-arrow {
   font-variant-numeric: tabular-nums;
 }
 
+/* ── Guardian: failure test (components/FailureTest.tsx) ─────────────────── */
+.failures {
+  --today: var(--text-muted);
+  --yesterday: color-mix(in srgb, var(--text-hint) 75%, var(--bg));
+  --wrong: var(--accent);
+  margin: 0;
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+@media (max-width: 640px) {
+  .failures {
+    padding: 16px;
+  }
+}
+.failures-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.failures-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.failures-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.failures-rows {
+  display: grid;
+  gap: 20px;
+  margin-top: 20px;
+}
+.failures-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin: 8px 0 6px;
+}
+.failures-bar > span {
+  flex-basis: 0;
+  min-width: 3px;
+}
+.failures-bar > span:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.failures-bar > span:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.failures [data-part] {
+  forced-color-adjust: none;
+}
+.failures [data-part="today"] {
+  background: var(--today);
+}
+.failures [data-part="yesterday"] {
+  background: var(--yesterday);
+}
+.failures [data-part="wrong"] {
+  background: var(--wrong);
+}
+.failures-wrong {
+  color: var(--text);
+}
+
 /* ── Case study: "On this page" + reading progress ──────────────────────── */
 .case-nav {
   display: none;
