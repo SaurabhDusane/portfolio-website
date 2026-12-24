@@ -2377,9 +2377,21 @@ a.row:focus-visible .row-arrow {
 .fig-thumb .fig-label {
   display: none;
 }
+/* The large drawing on a phone: bigger labels, about 11px once it shrinks to fit. */
 @media (max-width: 639px) {
-  .fig-label {
-    display: none;
+  .fig-cover .fig-label {
+    font-size: 8px;
+    transform: translate(var(--phone-x, 0), var(--phone-y, 0));
+  }
+  .fig-cover .fig-box {
+    transform: scaleX(var(--phone-wide, 1));
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+@media (max-width: 479px) {
+  .fig-cover .fig-label {
+    font-size: 10.5px;
   }
 }
 /* Hovering a project row redraws its highlighted line once. */
