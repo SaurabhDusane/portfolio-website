@@ -1321,8 +1321,8 @@ a.row:focus-visible .row-arrow {
   top: 0;
   z-index: 40;
   background: color-mix(in srgb, var(--bg) 82%, transparent);
+  /* No -webkit- copy: the build adds one, and drops this line if it finds both. */
   backdrop-filter: saturate(160%) blur(12px);
-  -webkit-backdrop-filter: saturate(160%) blur(12px);
   border-bottom: 1px solid transparent;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
@@ -1610,7 +1610,6 @@ a.row:focus-visible .row-arrow {
     border: 1px solid var(--border);
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
   }
 }
 .case-nav-link {
