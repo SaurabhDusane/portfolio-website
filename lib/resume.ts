@@ -23,7 +23,7 @@ function inOrder<T>(items: T[], key: (item: T) => string, order: string[], what:
 }
 
 export function resumeData(focus?: ResumeFocus) {
-  const selected = projects.filter((p) => p.featured);
+  const selected = projects.filter((p) => p.featured && p.onResume !== false);
   const lead = focus?.leadSkills ?? [];
   const rank = (skill: string) => (lead.includes(skill) ? lead.indexOf(skill) : lead.length);
   return {

@@ -10,7 +10,7 @@ export interface ResumeFocus {
   role: string;
   /** Replaces "Open to ML, AI, and data engineering roles". */
   looking: string;
-  /** Slugs of all the Selected projects (data/projects.ts), most relevant first. */
+  /** Slugs of all the Selected projects that go on the resume (data/projects.ts), most relevant first. */
   projects: string[];
   /** Titles of all the skill groups (data/personal.ts), most relevant first. */
   skillGroups: string[];
