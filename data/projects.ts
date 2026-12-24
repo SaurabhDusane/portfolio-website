@@ -74,6 +74,8 @@ export interface Project {
   stat?: string;
   /** Show in "Selected work" on the home page. */
   featured?: boolean;
+  /** Selected projects are also on the resume. Set to false to leave one off, so the resume stays on one page. */
+  onResume?: boolean;
   /** Areas this project counts toward (home page track toggles). */
   tracks?: Track[];
   /** Older work: listed in one line under "Earlier work" on /projects, with no page of its own. */
@@ -783,6 +785,8 @@ export const projects: Project[] = [
       "Two models for a hospital emergency room. One picks out the visits most likely to be urgent; the other forecasts how many patients will arrive over the next two weeks. Both are tested on real public data: 10,207 visits from a national CDC survey, and a full year of arrivals at an Iowa hospital.",
     summary: "Picks out urgent emergency room visits and forecasts patient numbers, tested on real CDC and hospital data.",
     stat: "Forecasts off by 8.6% on a year of real arrivals",
+    featured: true,
+    onResume: false,
     keyNumbers: [{ value: "0.80", label: "ROC-AUC, urgent visits" }, { value: "8.6%", label: "average forecast error" }, { value: "58,124", label: "real ER visits" }],
     tracks: ["ml", "data"],
     techStack: ["Python", "XGBoost", "Time Series", "FastAPI", "Docker"],
