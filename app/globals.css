@@ -1320,7 +1320,7 @@ a.row:focus-visible .row-arrow {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
   /* No -webkit- copy: the build adds one, and drops this line if it finds both. */
   backdrop-filter: saturate(160%) blur(12px);
   border-bottom: 1px solid transparent;
