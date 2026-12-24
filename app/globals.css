@@ -1504,6 +1504,7 @@ a.row:focus-visible .row-arrow {
 .key-number {
   display: flex;
   flex-direction: column-reverse; /* value above label, while dt stays first in the DOM */
+  justify-content: flex-end; /* from the top, so the values line up when labels wrap */
   gap: 2px;
   padding: 16px;
   border-radius: 12px;
