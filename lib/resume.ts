@@ -1,13 +1,13 @@
 import { personalInfo, experiences, education, skillCategories, awards, projects, aboutLine } from "@/data";
 import { contactInfo } from "@/data/contact";
-import { repoUrl } from "@/data/projects";
+import { repoUrl, type Project } from "@/data/projects";
 import type { ResumeFocus } from "@/data/resume";
 
 /**
  * The resume as data, assembled from the same files as the rest of the site,
  * so /resume can never disagree with the pages. Used by the page and by its
- * "copy as plain text" button. A focus (data/resume.ts) changes the headline
- * and the order, never the facts.
+ * "copy as plain text" button. A focus (data/resume.ts) changes the headline,
+ * the order and which projects are listed, never the facts.
  */
 
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
@@ -22,8 +22,19 @@ function inOrder<T>(items: T[], key: (item: T) => string, order: string[], what:
   return [...items].sort((a, b) => order.indexOf(key(a)) - order.indexOf(key(b)));
 }
 
+/** The Selected projects a resume version names, as many as the main resume has, so one can't silently go missing. */
+function pickProjects(focus: ResumeFocus, selected: Project[], count: number): Project[] {
+  const picked = selected.filter((p) => focus.projects.includes(p.slug));
+  if (picked.length !== count || focus.projects.length !== count) {
+    const names = selected.map((p) => p.slug).join(", ");
+    throw new Error(`data/resume.ts: "${focus.slug}.projects" must list ${count} different projects out of: ${names}.`);
+  }
+  return inOrder(picked, (p) => p.slug, focus.projects, `${focus.slug}.projects`);
+}
+
 export function resumeData(focus?: ResumeFocus) {
-  const selected = projects.filter((p) => p.featured && p.onResume !== false);
+  const selected = projects.filter((p) => p.featured);
+  const main = selected.filter((p) => p.onResume !== false);
   const lead = focus?.leadSkills ?? [];
   const rank = (skill: string) => (lead.includes(skill) ? lead.indexOf(skill) : lead.length);
   return {
@@ -45,7 +56,7 @@ export function resumeData(focus?: ResumeFocus) {
       location: e.location,
       bullets: e.bullets,
     })),
-    projects: (focus ? inOrder(selected, (p) => p.slug, focus.projects, `${focus.slug}.projects`) : selected).map((p) => ({
+    projects: (focus ? pickProjects(focus, selected, main.length) : main).map((p) => ({
       title: p.title,
       year: p.year,
       summary: p.summary,

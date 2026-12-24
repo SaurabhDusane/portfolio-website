@@ -74,7 +74,7 @@ export interface Project {
   stat?: string;
   /** Show in "Selected work" on the home page. */
   featured?: boolean;
-  /** Selected projects are also on the resume. Set to false to leave one off, so the resume stays on one page. */
+  /** Selected projects are also on /resume. Set to false to leave one off, so it stays on one page. Versions in data/resume.ts can still name it. */
   onResume?: boolean;
   /** Areas this project counts toward (home page track toggles). */
   tracks?: Track[];

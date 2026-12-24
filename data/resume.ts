@@ -1,6 +1,6 @@
 /**
  * Versions of the resume for one kind of role: the same facts as /resume, with
- * a different headline and a different order. Each has its own page
+ * a different headline, order and choice of projects. Each has its own page
  * (/resume/<slug>) and PDF (/resume-<slug>.pdf), meant for sending with an
  * application. They aren't linked from the site or listed in search engines.
  */
@@ -10,7 +10,7 @@ export interface ResumeFocus {
   role: string;
   /** Replaces "Open to ML, AI, and data engineering roles". */
   looking: string;
-  /** Slugs of all the Selected projects that go on the resume (data/projects.ts), most relevant first. */
+  /** Slugs of Selected projects (data/projects.ts), most relevant first: as many as on /resume, but not always the same ones. */
   projects: string[];
   /** Titles of all the skill groups (data/personal.ts), most relevant first. */
   skillGroups: string[];
@@ -30,7 +30,7 @@ export const resumeFocuses: ResumeFocus[] = [
     slug: "machine-learning",
     role: "Machine Learning Engineer",
     looking: "Open to machine learning roles",
-    projects: ["urban-flood-risk", "miniagent", "guardian", "sec-litigation-scraper"],
+    projects: ["healthcare-resource-optimization", "miniagent", "guardian", "sec-litigation-scraper"],
     skillGroups: ["ML & AI", "Languages", "Data", "Cloud & tooling", "Visualization"],
   },
   {
