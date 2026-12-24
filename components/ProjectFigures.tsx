@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /**
  * One drawing per project, showing how that project works (not decoration):
@@ -6,6 +6,10 @@ import type { ReactNode } from "react";
  * so on. Drawn on a 320 × 180 canvas and used at two sizes: a 128px thumbnail
  * in lists and the full-width figure on the project page. Strokes don't scale,
  * so both sizes keep the same line weight; labels only show on the large one.
+ *
+ * On a phone the large one is half as wide, so its labels are set bigger to stay
+ * readable. Where that needs room, `phone` moves a label and `wide()` stretches
+ * the box around it, on phones only.
  *
  * Classes (see .fig-* in globals.css): fig-line / fig-box / fig-dot are the
  * quiet parts, `fig-hot` is the one thing to notice, and `fig-draw` lines
@@ -21,13 +25,27 @@ export interface ProjectFigure {
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-function Label({ x, y, children, anchor = "middle", hot }: { x: number; y: number; children: string; anchor?: "start" | "middle" | "end"; hot?: boolean }) {
+interface LabelProps {
+  x: number;
+  y: number;
+  children: string;
+  anchor?: "start" | "middle" | "end";
+  hot?: boolean;
+  /** How far to move it on phones, [across, down]. */
+  phone?: [number, number];
+}
+
+function Label({ x, y, children, anchor = "middle", hot, phone }: LabelProps) {
+  const style = phone && ({ "--phone-x": `${phone[0]}px`, "--phone-y": `${phone[1]}px` } as CSSProperties);
   return (
-    <text x={x} y={y} textAnchor={anchor} className={hot ? "fig-label fig-label-hot" : "fig-label"}>
+    <text x={x} y={y} textAnchor={anchor} className={hot ? "fig-label fig-label-hot" : "fig-label"} style={style}>
       {children}
     </text>
   );
 }
+
+/** Stretch a box around its middle on phones: `by` times as wide. */
+const wide = (by: number) => ({ "--phone-wide": by }) as CSSProperties;
 
 /* Guardian: stage four is rejected, its rows drop to quarantine, and stage five reads through a fallback. */
 const guardian = (
@@ -37,8 +55,8 @@ const guardian = (
       return (
         <g key={name}>
           {i < 4 && <line x1={x + 40} y1={90} x2={x + 60} y2={90} className={i === 3 ? "fig-line fig-dash" : "fig-line"} />}
-          <rect x={x} y={76} width={40} height={28} rx={4} className={i === 3 ? "fig-box fig-hot fig-dash" : "fig-box"} />
-          <Label x={x + 20} y={92.5} hot={i === 3}>{name}</Label>
+          <rect x={x} y={76} width={40} height={28} rx={4} className={i === 3 ? "fig-box fig-hot fig-dash" : "fig-box"} style={wide(1.375)} />
+          <Label x={x + 20} y={92.5} hot={i === 3} phone={[0, 1.3]}>{name}</Label>
         </g>
       );
     })}
@@ -65,8 +83,8 @@ const miniagent = (
     <circle cx={22} cy={126} r={4} className="fig-dot" />
     {([["model", 160, 48], ["memory", 100, 126], ["tools", 220, 126]] as const).map(([name, x, y]) => (
       <g key={name}>
-        <rect x={x - 22} y={y - 13} width={44} height={26} rx={4} className="fig-box" />
-        <Label x={x} y={y + 2.5}>{name}</Label>
+        <rect x={x - 22} y={y - 13} width={44} height={26} rx={4} className="fig-box" style={wide(1.15)} />
+        <Label x={x} y={y + 2.5} phone={[0, 1.3]}>{name}</Label>
       </g>
     ))}
     <Label x={292} y={62}>answer</Label>
@@ -141,8 +159,8 @@ const desktopAgent = (
     <path d="M197 90 L201.5 94.5 L209.5 85.5" className="fig-line fig-hot" />
     <rect x={258} y={66} width={42} height={48} rx={4} className="fig-box" />
     <line x1={258} y1={76} x2={300} y2={76} className="fig-line" />
-    <Label x={42} y={92.5}>model</Label>
-    <Label x={126} y={92.5}>policy</Label>
+    <Label x={42} y={92.5} phone={[0, 1.3]}>model</Label>
+    <Label x={126} y={92.5} phone={[0, 1.3]}>policy</Label>
     <Label x={203} y={37}>look</Label>
     <Label x={203} y={118} hot>your yes</Label>
     <Label x={279} y={126}>desktop</Label>
@@ -255,8 +273,8 @@ const serviceHub = (
     <path d="M76 58 C120 58 130 73 186 73" className="fig-line fig-hot fig-draw" pathLength={1} />
     <path d="M76 114 C104 114 112 98 142 88" className="fig-line fig-dash" />
     <path d="M147 80 L157 90 M157 80 L147 90" className="fig-line" />
-    <Label x={52} y={60.5}>Ana</Label>
-    <Label x={52} y={116.5}>Ben</Label>
+    <Label x={52} y={60.5} phone={[0, 1.3]}>Ana</Label>
+    <Label x={52} y={116.5} phone={[0, 1.3]}>Ben</Label>
     <Label x={122} y={46} hot>booked</Label>
     <Label x={132} y={116}>refused</Label>
     <Label x={238} y={154}>one slot</Label>
@@ -302,7 +320,7 @@ const judge = (
     <circle cx={288} cy={90} r={6} className="fig-box" />
     <Label x={46} y={118}>case</Label>
     <Label x={130} y={165}>base models</Label>
-    <Label x={214} y={114}>stacked model</Label>
+    <Label x={214} y={114} phone={[0, 12]}>stacked model</Label>
     <Label x={288} y={108}>outcome</Label>
   </>
 );
@@ -317,7 +335,7 @@ const kanoon = (
       <line key={y} x1={120} y1={y} x2={i % 3 === 2 ? 170 : 192} y2={y} className="fig-line" />
     ))}
     <rect x={120} y={126} width={72} height={14} rx={2} className="fig-fill-hot" />
-    <Label x={232} y={135.5} anchor="start">outcome, masked</Label>
+    <Label x={232} y={135.5} anchor="start" phone={[-124, 37]}>outcome, masked</Label>
   </>
 );
 

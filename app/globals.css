@@ -1320,9 +1320,9 @@ a.row:focus-visible .row-arrow {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  /* No -webkit- copy: the build adds one, and drops this line if it finds both. */
   backdrop-filter: saturate(160%) blur(12px);
-  -webkit-backdrop-filter: saturate(160%) blur(12px);
   border-bottom: 1px solid transparent;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
@@ -1610,7 +1610,6 @@ a.row:focus-visible .row-arrow {
     border: 1px solid var(--border);
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
   }
 }
 .case-nav-link {
@@ -2377,9 +2376,21 @@ a.row:focus-visible .row-arrow {
 .fig-thumb .fig-label {
   display: none;
 }
+/* The large drawing on a phone: bigger labels, about 11px once it shrinks to fit. */
 @media (max-width: 639px) {
-  .fig-label {
-    display: none;
+  .fig-cover .fig-label {
+    font-size: 8px;
+    transform: translate(var(--phone-x, 0), var(--phone-y, 0));
+  }
+  .fig-cover .fig-box {
+    transform: scaleX(var(--phone-wide, 1));
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+@media (max-width: 479px) {
+  .fig-cover .fig-label {
+    font-size: 10.5px;
   }
 }
 /* Hovering a project row redraws its highlighted line once. */
