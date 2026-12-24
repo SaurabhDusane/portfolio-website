@@ -83,7 +83,7 @@ function guardianFigures(r: GuardianResults): BenchFigure[] {
   const outage = d("throughput", "protected_crash", "pct_of_clean");
   // A crashed stage writes nothing, so an outage run can finish sooner than a clean one. That isn't a speed-up worth claiming.
   if (outage !== undefined) {
-    out.push({ value: outage >= 100 ? "Full speed" : pct(outage), label: outage >= 100 ? "while a protected stage is down" : "of normal speed while a protected stage is down" });
+    out.push({ value: pct(Math.min(outage, 100)), label: "of normal speed while a protected stage is down" });
   }
   const recovery = median("recovery", "50%");
   if (recovery !== undefined) out.push({ value: secs(recovery), label: `to recover with 50% of a stage's rows quarantined` });

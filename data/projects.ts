@@ -216,14 +216,15 @@ export const projects: Project[] = [
     description:
       "A ReAct-style agent written from first principles, with no framework. The reasoning-and-acting loop, tool calling, and trace logging are implemented directly, so every step the agent takes is visible instead of hidden behind an abstraction.",
     summary: "A ReAct agent built from first principles, with the reasoning loop, tool calls and trace logging written by hand.",
-    stat: "Built without an agent framework",
+    stat: "23 of 24 test tasks with a small local model",
     featured: true,
     tracks: ["ai"],
     techStack: ["Python", "LLM", "Agents", "ReAct"],
     githubLink: "https://github.com/SaurabhDusane/miniagent",
+    // From evals/results/qwen3.5-4b.json in the repository (24 December 2026).
+    // Change these, the stat and the results below together after a new run.
+    keyNumbers: [{ value: "23 of 24", label: "test tasks completed, with a small local model" }, { value: "8 of 8", label: "calculations right, with the agent’s tools" }, { value: "3 of 8", label: "right by the same model without them" }],
     year: 2026,
-    // Empty scaffold — stays invisible (hasCaseStudyContent === false) until a
-    // field is filled. No case-study sections render while everything is blank.
     // Drafted from the repository README.
     caseStudy: {
       problem:
@@ -272,11 +273,18 @@ export const projects: Project[] = [
         },
       ],
       results: [
+        "23 of the 24 tasks I wrote to test it, each checked by code, using qwen3.5:4b, a small model that runs without a graphics card",
+        "All 8 calculations right with the agent’s tools. The same model on its own got 3",
+        "One miss: asked to copy the warning lines out of a log, it reported that there were none. There were 10",
+        "Each task was tried once, so this shows the loop works with a small model. It isn’t a precise score, and another model would do better or worse",
         "A working tool-calling ReAct agent in about 240 lines of Python",
         "Tool schemas built from each function’s signature and docstring, so adding a tool is one function",
         "A JSONL trace of every model response, tool call and finish event",
       ],
-      futureWork: ["Publish the agent-compare results: this agent and its LangGraph rebuild on identical tasks"],
+      futureWork: [
+        "Several attempts per task, and more than one model",
+        "Publish the agent-compare results: this agent and its LangGraph rebuild on identical tasks",
+      ],
     },
   },
   {
