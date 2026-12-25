@@ -154,14 +154,14 @@ export const experiences: Experience[] = [
   },
   {
     title: "Machine Learning Intern",
-    headline: "Built 95%-accurate segmentation models on 100GB+ of retail data",
+    headline: "Built customer segmentation models on 100GB+ of retail data",
     company: "Cognifront Pvt. Ltd. — Consumer Intelligence & Business Analytics",
     companyShort: "Cognifront (startup)",
     duration: "Dec 2023 – Jun 2024",
     location: "India",
     bullets: [
       "Cleaned and combined 100GB+ of retail data from several sources into one analytics-ready dataset",
-      "Built PyTorch classification models for customer segmentation and targeted pricing, reaching 95% accuracy",
+      "Built PyTorch classification models for customer segmentation and targeted pricing",
       "Modeled 5,000+ logistics records; the routing changes that came out of it improved distribution efficiency by 18%",
       "Built the Streamlit dashboards the non-technical team used day to day",
     ],
