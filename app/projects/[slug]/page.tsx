@@ -15,8 +15,9 @@ import CaseStudyNav from "@/components/CaseStudyNav";
 import ReadingProgress from "@/components/ReadingProgress";
 import { projectCover } from "@/lib/assets";
 import GuardianDemo from "@/components/GuardianDemo";
-import { loadBench, loadFailureTest } from "@/lib/bench";
+import { loadBench, loadFailureTest, loadRepairTest } from "@/lib/bench";
 import FailureTest from "@/components/FailureTest";
+import RepairTest from "@/components/RepairTest";
 import ProjectVideo from "@/components/ProjectVideo";
 
 /** Projects with a playable demo on their page, shown before the case study. */
@@ -86,6 +87,7 @@ const SECTION_IDS: Record<string, string> = {
   Highlights: "highlights",
   "Try it": "try-it",
   "Failure test": "failure-test",
+  "AI repairs": "ai-repairs",
   Benchmarks: "benchmarks",
   Walkthrough: "walkthrough",
 };
@@ -123,6 +125,7 @@ export default async function ProjectPage({ params }: PageProps) {
   const Demo = DEMOS[project.slug];
   const bench = project.bench ? await loadBench(project.bench) : null;
   const failureTest = project.failureTest ? await loadFailureTest(project.failureTest) : null;
+  const repairTest = project.repairTest ? await loadRepairTest(project.repairTest) : null;
 
   // "On this page" entries, in the same order and under the same conditions as the sections below.
   const toc =
@@ -130,6 +133,7 @@ export default async function ProjectPage({ params }: PageProps) {
       ? [
           project.video && "Walkthrough",
           failureTest && "Failure test",
+          repairTest && "AI repairs",
           bench && "Benchmarks",
           Demo && "Try it",
           cs.problem?.trim() && "The problem",
@@ -224,6 +228,12 @@ export default async function ProjectPage({ params }: PageProps) {
       {failureTest && (
         <Section title="Failure test">
           <FailureTest test={failureTest} />
+        </Section>
+      )}
+
+      {repairTest && (
+        <Section title="AI repairs">
+          <RepairTest test={repairTest} />
         </Section>
       )}
 

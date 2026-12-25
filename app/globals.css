@@ -1589,6 +1589,55 @@ a.row:focus-visible .row-arrow {
   color: var(--text);
 }
 
+/* ── Guardian: AI repairs (components/RepairTest.tsx) ───────────────────── */
+.repairs {
+  padding: 4px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.repairs table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.repairs th,
+.repairs td {
+  padding: 14px 0;
+  text-align: left;
+  vertical-align: top;
+  font-weight: inherit;
+}
+.repairs tbody tr {
+  border-top: 1px solid var(--border);
+}
+.repairs tbody th span {
+  display: block;
+}
+.repairs td,
+.repairs thead th + th {
+  width: 7.5rem;
+  padding-left: 20px;
+  white-space: nowrap;
+}
+.repairs-now {
+  color: var(--text);
+  font-weight: 600;
+}
+.repairs-of {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+@media (max-width: 640px) {
+  .repairs {
+    padding: 2px 16px;
+  }
+  .repairs td,
+  .repairs thead th + th {
+    width: 4.25rem;
+    padding-left: 12px;
+  }
+}
+
 /* ── Case study: "On this page" + reading progress ──────────────────────── */
 .case-nav {
   display: none;

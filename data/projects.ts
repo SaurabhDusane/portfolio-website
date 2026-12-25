@@ -86,6 +86,8 @@ export interface Project {
   bench?: BenchSource;
   /** Guardian's failure test, read from the repo at build time (lib/bench.ts); shown once it exists. */
   failureTest?: { repo: string; path: string };
+  /** Guardian's AI repair scores, now and before it was improved, read like the failure test. */
+  repairTest?: { repo: string; path: string; before: string };
   /** Headline numbers for the project page (value + short label). */
   keyNumbers?: { value: string; label: string }[];
   /** Optional outcome bullets, shown on the project page */
@@ -125,6 +127,7 @@ export const projects: Project[] = [
     title: "Guardian",
     bench: { kind: "guardian-results", repo: "SaurabhDusane/guardian", path: "bench/results.json" },
     failureTest: { repo: "SaurabhDusane/guardian", path: "bench/failures.json" },
+    repairTest: { repo: "SaurabhDusane/guardian", path: "bench/agent_eval.json", before: "bench/agent_eval_before.json" },
     description:
       "A self-healing maintenance layer that attaches to an existing ETL pipeline. It validates every stage’s output; when a stage goes bad, the bad rows are quarantined (never dropped), consumers keep reading the stage’s last good snapshot or a declared fallback, and the rest of the pipeline keeps running. Once the stage is fixed, its quarantined rows are replayed. An advisory LLM agent can diagnose the failure and propose a verified fix as a draft pull request.",
     summary:
