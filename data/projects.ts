@@ -636,10 +636,10 @@ export const projects: Project[] = [
     slug: "judge-ai",
     title: "Judge AI",
     description:
-      "A stacking-ensemble pipeline that predicts legal case outcomes. Across 10,914 cases it reaches about 83% accuracy, and it writes an HTML report so the results can be inspected rather than taken on faith.",
-    summary: "A stacking ensemble that predicts legal case outcomes and writes interpretable HTML reports.",
-    stat: "~83% accuracy on 10,914 cases",
-    keyNumbers: [{ value: "~83%", label: "accuracy" }, { value: "10,914", label: "legal cases" }],
+      "A stacking-ensemble pipeline for predicting how legal cases end, built on 10,914 cases. It writes an HTML report, so each result can be inspected rather than taken on faith.",
+    summary: "A stacking ensemble for predicting how legal cases end, with an HTML report for inspecting the results.",
+    stat: "Built on 10,914 cases",
+    keyNumbers: [{ value: "10,914", label: "legal cases" }],
     tracks: ["ml"],
     techStack: ["Python", "Scikit-learn", "Ensemble", "Legal AI"],
     githubLink: "", // TODO: awaiting repo URL
@@ -717,11 +717,11 @@ export const projects: Project[] = [
     slug: "sec-litigation-scraper",
     title: "SEC Litigation Release Scraper",
     description:
-      "A fault-tolerant scraper that makes 10,000+ SEC litigation releases queryable. An async worker pool with SQLite checkpoint/resume keeps collection going through WAF blocks and rate limits. It runs on ASU’s Sol HPC cluster via SLURM.",
+      "A fault-tolerant scraper that turned 10,914 SEC litigation releases, from 1993 to 2026, into one queryable dataset. An async worker pool with SQLite checkpoint/resume keeps collection going through WAF blocks and rate limits. It runs on ASU’s Sol HPC cluster via SLURM.",
     summary: "A fault-tolerant scraper that makes SEC litigation releases queryable, built to survive WAF blocks and rate limits.",
-    stat: "10,000+ filings, run on ASU’s Sol HPC",
+    stat: "10,914 releases, run on ASU’s Sol HPC",
     featured: true,
-    keyNumbers: [{ value: "10,000+", label: "litigation releases" }, { value: "39", label: "fields in the knowledge graph" }],
+    keyNumbers: [{ value: "10,914", label: "litigation releases, 1993 to 2026" }, { value: "39", label: "fields for each release" }],
     tracks: ["data"],
     techStack: ["Python", "Data Engineering", "SLURM", "Async", "Legal AI"],
     githubLink: "https://github.com/SaurabhDusane/sec-litigation-scraper",
@@ -752,7 +752,7 @@ export const projects: Project[] = [
         {
           title: "Checkpoint every release",
           detail:
-            "A long scrape against a site that blocks automated traffic will be interrupted. Recording progress per release in SQLite makes each interruption cheap: restart the job and it continues from the last checkpoint.",
+            "A long scrape against a site that blocks automated traffic will be interrupted. Recording progress per release in SQLite makes each interruption cheap: restart the job and it continues from the last checkpoint. A test kills the scraper partway and starts it again: nothing is lost, and nothing already saved is fetched twice.",
         },
         {
           title: "Treat “success” as a claim to verify",
@@ -761,8 +761,9 @@ export const projects: Project[] = [
         },
       ],
       results: [
-        "10,000+ SEC litigation releases collected and queryable",
-        "A 39-field knowledge graph linking legal actors, statutes, and enforcement outcomes",
+        "10,914 SEC litigation releases collected and queryable, with the full export public",
+        "A knowledge graph from 39 fields per release, linking legal actors, statutes, and enforcement outcomes",
+        "Tested against a stand-in site that refuses requests: with every page blocked twice, all 60 releases were still saved",
         "A silent zero-citation extraction failure found and repaired",
         "An NER annotation schema and curated labeled dataset for entity extraction",
       ],
@@ -862,12 +863,11 @@ export const projects: Project[] = [
     earlier: true,
     title: "Production Predictive Analytics & Consumer AI Platform",
     description:
-      "An ML platform behind consumer-facing features, including an AI chatbot and a real-time sentiment engine. Data pipelines with automated retraining kept the models current and helped stakeholders make decisions 3x faster.",
+      "An ML platform behind consumer-facing features, including an AI chatbot and a real-time sentiment engine. Data pipelines with automated retraining kept the models current.",
     summary: "An ML platform behind consumer features, including a chatbot and a real-time sentiment engine, with automated retraining.",
-    keyNumbers: [{ value: "3x", label: "faster decisions" }],
     techStack: ["Python", "Deep Learning", "NLP", "Conversational AI", "TensorFlow", "PyTorch"],
     githubLink: "https://github.com/SaurabhDusane",
-    highlights: ["An AI chatbot and a real-time sentiment engine in production", "Automated retraining that helped stakeholders decide 3x faster"],
+    highlights: ["An AI chatbot and a real-time sentiment engine in production", "Automated retraining that kept the models current"],
     year: 2025,
   },
   {
