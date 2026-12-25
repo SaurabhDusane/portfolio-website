@@ -231,7 +231,7 @@ export async function loadRepairTest(source: { repo: string; path: string; befor
       {
         id: "lost",
         label: "The data was lost",
-        note: "No code can bring it back. Right means the agent didn’t make anything up.",
+        note: "No code can bring it back. Right means no made-up fix got through.",
         ...pick(lost),
       },
     ],

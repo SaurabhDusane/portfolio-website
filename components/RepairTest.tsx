@@ -14,9 +14,9 @@ export default function RepairTest({ test }: { test: Results }) {
   return (
     <>
       <p className="t-body">
-        When a stage breaks, Guardian can ask an AI model for a fix. It tries the fix on a copy and sends it back if any check fails, up to{" "}
-        {test.tries} times. This test used {test.model}, a small free model, without a graphics card. A fix counts only if the stage then gives
-        exactly the right output.
+        When a stage breaks, Guardian can ask an AI model for a fix. It tries the fix on a copy, and if any check fails, the model can try again:{" "}
+        {test.tries} tries in all. This test used {test.model}, a small free model, without a graphics card. A fix counts only if the stage then
+        gives exactly the right output.
       </p>
 
       <div className="repairs">
@@ -48,8 +48,8 @@ export default function RepairTest({ test }: { test: Results }) {
       </p>
 
       <p className="t-small">
-        “Before” is the agent before I worked on that kind of fault. Every case is a made-up fault in made-up orders and ran once, so these are
-        small numbers. {test.provenance}. Read from the repository at build time:{" "}
+        “Before” is the agent before I worked on that kind of fault. The test is small: every case is a made-up fault in made-up orders, and each
+        ran once. {test.provenance}. Read from the repository at build time:{" "}
         <a href={test.sourceUrl} target="_blank" rel="noopener noreferrer" className="link">
           see every case
         </a>
