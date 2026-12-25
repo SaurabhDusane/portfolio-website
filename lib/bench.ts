@@ -160,6 +160,86 @@ export async function loadFailureTest(source: { repo: string; path: string }): P
   };
 }
 
+// ─── Guardian's AI repairs ─────────────────────────────────────────────────
+
+type Count = [number, number];
+
+interface RepairMeta {
+  date: string;
+  git_commit?: string | null;
+  real_model?: boolean;
+}
+
+/** Guardian's bench/agent_eval.json, written by `guardian eval propose --real`. */
+interface RepairResults {
+  propose?: { model: string; exact: Count; meta: RepairMeta };
+  propose_new_data?: {
+    model: string;
+    by_set: Record<string, { fixed: Count; left_alone: Count }>;
+    meta: RepairMeta;
+  };
+}
+
+export interface RepairTest {
+  model: string;
+  tries: number;
+  rows: { id: string; label: string; note: string; before: Count; now: Count }[];
+  provenance: string;
+  sourceUrl: string;
+}
+
+/** `before` holds the same tests, run before the agent was improved. */
+export async function loadRepairTest(source: { repo: string; path: string; before: string }): Promise<RepairTest | null> {
+  if (process.env.SITE_OFFLINE === "1") return null; // see lib/github.ts
+  const branch = await defaultBranch(source.repo);
+  const [now, before] = await Promise.all(
+    [source.path, source.before].map((path) => getJson<RepairResults>(`${RAW}/${source.repo}/${branch}/${path}`))
+  );
+  const code = [before?.propose?.exact, now?.propose?.exact];
+  const sets = [before?.propose_new_data?.by_set, now?.propose_new_data?.by_set];
+  const meta = now?.propose_new_data?.meta;
+  // Only real answers from a model are quoted, and only when both versions ran the same tests.
+  if (!meta?.real_model || !code[0] || !code[1] || !sets.every((s) => s?.["1"] && s?.["2"])) return null;
+  const pick = (get: (set: NonNullable<(typeof sets)[number]>) => Count) => ({ before: get(sets[0]!), now: get(sets[1]!) });
+  const lost = (s: NonNullable<(typeof sets)[number]>): Count => [
+    s["1"].left_alone[0] + s["2"].left_alone[0],
+    s["1"].left_alone[1] + s["2"].left_alone[1],
+  ];
+  return {
+    model: now!.propose_new_data!.model,
+    tries: 3,
+    rows: [
+      {
+        id: "code",
+        label: "A code change broke the stage",
+        note: "The easy case: the last working code is there to copy.",
+        before: code[0],
+        now: code[1],
+      },
+      {
+        id: "set1",
+        label: "The data changed format",
+        note: "Such as “62.73 USD” instead of “62.73”.",
+        ...pick((s) => s["1"].fixed),
+      },
+      {
+        id: "set2",
+        label: "The data changed format, unseen cases",
+        note: "I had stopped changing the agent before the model answered any of these.",
+        ...pick((s) => s["2"].fixed),
+      },
+      {
+        id: "lost",
+        label: "The data was lost",
+        note: "No code can bring it back. Right means no made-up fix got through.",
+        ...pick(lost),
+      },
+    ],
+    provenance: [`Run ${shortDate(meta.date)}`, meta.git_commit && `commit ${meta.git_commit.slice(0, 7)}`].filter(Boolean).join(" · "),
+    sourceUrl: `https://github.com/${source.repo}/blob/${branch}/${source.path.replace(/\.json$/, ".md")}`,
+  };
+}
+
 // ─── Entry point ───────────────────────────────────────────────────────────
 
 export async function loadBench(source: BenchSource): Promise<BenchResults | null> {
