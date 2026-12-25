@@ -225,7 +225,7 @@ export async function loadRepairTest(source: { repo: string; path: string; befor
       {
         id: "set2",
         label: "The data changed format, unseen cases",
-        note: "Kept aside while I improved the agent, and used only for scoring.",
+        note: "I had stopped changing the agent before the model answered any of these.",
         ...pick((s) => s["2"].fixed),
       },
       {
