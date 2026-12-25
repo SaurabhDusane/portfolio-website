@@ -219,13 +219,13 @@ export async function loadRepairTest(source: { repo: string; path: string; befor
       {
         id: "set1",
         label: "The data changed format",
-        note: "Such as “62.73 USD” instead of “62.73”. I improved the agent on these cases, so this score flatters it.",
+        note: "Such as “62.73 USD” instead of “62.73”.",
         ...pick((s) => s["1"].fixed),
       },
       {
         id: "set2",
         label: "The data changed format, unseen cases",
-        note: "Kept aside and used only for scoring.",
+        note: "Kept aside while I improved the agent, and used only for scoring.",
         ...pick((s) => s["2"].fixed),
       },
       {

@@ -43,9 +43,13 @@ export default function RepairTest({ test }: { test: Results }) {
         </table>
       </div>
 
+      <p className="t-body">
+        I improved the agent on the first two groups, so those scores flatter it. The unseen cases are the fair test.
+      </p>
+
       <p className="t-small">
-        Every case is a made-up fault in made-up orders and ran once, so these are small numbers. {test.provenance}. Read from the repository
-        at build time:{" "}
+        “Before” is the agent before I worked on that kind of fault. Every case is a made-up fault in made-up orders and ran once, so these are
+        small numbers. {test.provenance}. Read from the repository at build time:{" "}
         <a href={test.sourceUrl} target="_blank" rel="noopener noreferrer" className="link">
           see every case
         </a>
