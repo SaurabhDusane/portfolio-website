@@ -45,7 +45,7 @@ export const personalInfo = {
       { text: "ReAct agent without a framework", href: "/projects/miniagent" },
       ", then ",
       { text: "rebuilt it in LangGraph", href: "/projects/agent-compare" },
-      " and ran both on the same tasks to see what the framework really adds. Lately I’ve gone a level lower: I’m writing an ",
+      " so I can compare the two on the same tasks and see what the framework really adds. Lately I’ve gone a level lower: I’m writing an ",
       { text: "FP8 Triton kernel", href: "https://github.com/SaurabhDusane/fp8-kvcache" },
       " to shrink the KV-cache during LLM inference.",
     ],
