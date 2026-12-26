@@ -23,7 +23,11 @@ import {
   now,
 } from "@/data";
 
-const DESCRIPTION = "ML, AI, and data engineer who builds reliable pipelines, models, and agents.";
+const DESCRIPTION = 
+  "Background, skills, and experience of Saurabh Dusane, an ML, AI, and data engineer.";
+
+/** The home page's card. Setting openGraph here would otherwise drop it. */
+const SHARE_IMAGE = [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Saurabh Nilesh Dusane | ML, AI & Data Engineer" }];
 
 export const metadata: Metadata = {
   title: "About",
@@ -36,12 +40,14 @@ export const metadata: Metadata = {
     url: "/about",
     title: "About Saurabh Dusane",
     description: DESCRIPTION,
+    images: SHARE_IMAGE,
   },
   twitter: {
     card: "summary_large_image",
     title: "About Saurabh Dusane",
     description: DESCRIPTION,
     creator: "@SaurabhDusane",
+    images: SHARE_IMAGE,
   },
 };
 

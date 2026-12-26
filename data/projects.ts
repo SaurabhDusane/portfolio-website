@@ -145,7 +145,7 @@ export const projects: Project[] = [
         "When one stage of a data pipeline produces bad output, you can stop the whole run, including stages that never touched the bad data, or let the bad rows flow into the numbers people read the next morning. Guardian isolates the stage that failed, keeps the rest running, and collects the evidence needed to find the cause.",
       context: [
         "Attaches to an existing pipeline, declared once in YAML: stages, schemas, quarantine thresholds and fallback edges",
-        "Runs as a standalone DAG runner or as a Dagster plugin, with the same repair behaviour in both",
+        "Runs as a standalone DAG runner or as a Dagster plugin, with the same repair behavior in both",
         "The core is plain Python over pandas, Pandera, Parquet and DuckDB, and never imports Dagster",
         "The LLM agent is advisory: it can diagnose and propose, but never promote, merge or change pipeline state",
       ],
@@ -189,8 +189,8 @@ export const projects: Project[] = [
         "In 189 deliberate failures, wrong numbers reached the final reports unnoticed 8% of the time, against 25% with checks that stop the run and 62% with no checks",
         "After each fix, running the day again gave fully correct reports, all 189 times",
         "In the demo, corrupting half of one stage’s output rolls that stage back, keeps all 443 of its rows in quarantine, and reroutes the stage below it so revenue numbers stay current",
-        "Repair behaviour tested once per DAG role (source, leaf, fallback-protected and more) under both runners",
-        "An evaluation harness that builds a labelled case for every stage and fault type, for both diagnosis and fixes",
+        "Repair behavior tested once per DAG role (source, leaf, fallback-protected and more) under both runners",
+        "An evaluation harness that builds a labeled case for every stage and fault type, for both diagnosis and fixes",
       ],
       futureWork: [
         "Catch small, plausible errors, such as every amount being 2% too high, by comparing totals with a second source",
@@ -412,7 +412,7 @@ export const projects: Project[] = [
       approach:
         "The form’s questions, options and scales are read into a typed schema. For each respondent, an LLM first writes a persona, with an age, a background, a level of interest and an attitude to the topic, and then answers the questions as that person. The answers are checked against the schema, and anything that doesn’t fit is repaired or asked again.\n\nThe app also reviews the survey itself. Before anything is generated, it flags leading questions, two questions packed into one, and scales with no labels. Afterwards it looks for signs of poor data, such as respondents who give the same rating to everything.",
       architecture: {
-        description: "From a form link to a labelled dataset.",
+        description: "From a form link to a labeled dataset.",
         mermaid: `flowchart LR
   F[Google Form link] --> S[Read the questions]
   S --> Q[Plan who answers]
@@ -660,11 +660,11 @@ export const projects: Project[] = [
     slug: "urban-flood-risk",
     title: "Flood Risk Prediction",
     description:
-      "A comparison of seven regression models that predict flood probability from 20 features, on 1.1M labelled rows from a Kaggle competition. A neural network did best, with an R² of 0.86. Plain linear regression came close at 0.84, ahead of every tree ensemble we tried. Built by a team of three.",
+      "A comparison of seven regression models that predict flood probability from 20 features, on 1.1M labeled rows from a Kaggle competition. A neural network did best, with an R² of 0.86. Plain linear regression came close at 0.84, ahead of every tree ensemble we tried. Built by a team of three.",
     summary: "A three-person project comparing seven regression models, from linear regression to a neural network, on a Kaggle flood dataset.",
     stat: "R² = 0.86 on 1.1M records",
     featured: true,
-    keyNumbers: [{ value: "0.86", label: "R² (neural network)" }, { value: "1.1M", label: "labelled rows" }, { value: "7", label: "models compared" }],
+    keyNumbers: [{ value: "0.86", label: "R² (neural network)" }, { value: "1.1M", label: "labeled rows" }, { value: "7", label: "models compared" }],
     tracks: ["ml"],
     techStack: ["Python", "XGBoost", "LightGBM", "Neural Networks"],
     githubLink: "https://github.com/SaurabhDusane/flood-risk-prediction",
@@ -676,16 +676,16 @@ export const projects: Project[] = [
       problem:
         "Given 20 scores for things like monsoon intensity, drainage, deforestation and dam quality, how likely is a flood? The project compares seven models on that question, from linear regression to a neural network, to see how much the extra complexity is worth.",
       context: [
-        "1,117,957 labelled rows and 20 numeric features from Kaggle’s Playground Series (Season 4, Episode 5)",
+        "1,117,957 labeled rows and 20 numeric features from Kaggle’s Playground Series (Season 4, Episode 5)",
         "The target is a probability between 0.285 and 0.725, so this is a regression problem",
         "The data is synthetic, so the scores don’t show how well a real flood could be predicted",
         "Final project for the Data Mining course (CSE 572) at Arizona State University, built with Hrisika Akila Jagdeep and Neeraj Suresh Narayanan",
       ],
       approach:
-        "Every model starts from the same 20 features and is scored on rows it didn’t see in training. The simple ones are linear regression and k-nearest neighbours. Next come four tree ensembles (random forest, gradient boosting, XGBoost and LightGBM), and then a neural network.\n\nWe then ran the ensembles and the neural network again with engineered features added, to see whether better inputs would help more than a bigger model. They barely moved: the neural network went from 0.859 to 0.860, and random forest got slightly worse.",
+        "Every model starts from the same 20 features and is scored on rows it didn’t see in training. The simple ones are linear regression and k-nearest neighbors. Next come four tree ensembles (random forest, gradient boosting, XGBoost and LightGBM), and then a neural network.\n\nWe then ran the ensembles and the neural network again with engineered features added, to see whether better inputs would help more than a bigger model. They barely moved: the neural network went from 0.859 to 0.860, and random forest got slightly worse.",
       architecture: {
         mermaid: `flowchart LR
-  A[(1.1M labelled rows)] --> B[Split and scale]
+  A[(1.1M labeled rows)] --> B[Split and scale]
   B --> C[20 original features]
   B --> D[Engineered features]
   C --> E[Train the models]
@@ -701,7 +701,7 @@ export const projects: Project[] = [
         {
           title: "Train the slowest models on a sample",
           detail:
-            "The script that reruns the comparison trains k-nearest neighbours on 50,000 rows and gradient boosting on 100,000, so it finishes in minutes. Those two scores aren’t a fair match for the rest, and the README says so.",
+            "The script that reruns the comparison trains k-nearest neighbors on 50,000 rows and gradient boosting on 100,000, so it finishes in minutes. Those two scores aren’t a fair match for the rest, and the README says so.",
         },
       ],
       results: [

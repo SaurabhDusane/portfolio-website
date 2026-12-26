@@ -19,7 +19,7 @@ const inter = Inter({
 
 
 const DESCRIPTION =
-  "Saurabh Nilesh Dusane is an ML, AI, and data engineer who builds reliable pipelines, models, and agents.";
+  "Saurabh Nilesh Dusane is an ML, AI, and data engineer who builds data pipelines, machine learning models, and LLM agents.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

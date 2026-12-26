@@ -86,7 +86,7 @@ function guardianFigures(r: GuardianResults): BenchFigure[] {
     out.push({ value: pct(Math.min(outage, 100)), label: "of normal speed while a protected stage is down" });
   }
   const recovery = median("recovery", "50%");
-  if (recovery !== undefined) out.push({ value: secs(recovery), label: `to recover with 50% of a stage's rows quarantined` });
+  if (recovery !== undefined) out.push({ value: secs(recovery), label: `to recover with 50% of a stage’s rows quarantined` });
   const shadow = d("shadow", "one", "added_pct");
   if (shadow !== undefined) out.push({ value: `+${pct(shadow)}`, label: "run time with a new version in shadow" });
   return out;
