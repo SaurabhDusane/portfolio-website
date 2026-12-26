@@ -76,6 +76,14 @@ The resume PDFs are made from the site's data by the **Resume PDFs** action
 one there are versions for data engineering, machine learning and AI roles, set up in
 `data/resume.ts`.
 
+## Publishing
+
+Vercel publishes each merge to `main` within a minute or two. If a merge isn't live after
+five, open the project's **Deployments** in Vercel: when the merge is only there as a
+Preview, choose **Promote to Production** from its ⋯ menu. This can happen when another
+branch is pushed at the same commit right after the merge, so wait for the live site
+before updating other branches.
+
 ## Editing content
 
 All content lives in `data/`, so most updates don't touch components:
