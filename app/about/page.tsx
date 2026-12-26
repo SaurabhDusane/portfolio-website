@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import SkillMap from "@/components/SkillMap";
-import ImpactStrip from "@/components/ImpactStrip";
 import HowIWork from "@/components/HowIWork";
 import AboutTimeline, { type TimelineEntry } from "@/components/AboutTimeline";
 import CommunityList, { type CommunityItem } from "@/components/CommunityList";
@@ -162,16 +161,11 @@ export default function AboutPage() {
         </a>
       </div>
 
-      {/* ─── Impact numbers ────────────────────────────────────────────── */}
-      <section className="mt-16" aria-label="By the numbers">
-        <ImpactStrip />
-      </section>
-
       {/* ─── How I work ────────────────────────────────────────────────── */}
       <section id="how-i-work" className="section" aria-labelledby="how-heading">
         <h2 id="how-heading" className="t-h2">How I work</h2>
         <p className="t-body mt-2 max-w-[600px]">
-          Three habits, each learned from something that broke or nearly did. They’re interactive, so try them.
+          Three habits from past projects, each with a small demo you can run.
         </p>
         <div className="mt-8">
           <HowIWork />

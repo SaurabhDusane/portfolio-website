@@ -27,7 +27,7 @@ export const personalInfo = {
   avatar: "/images/profile/avatar.webp",
   /** Home-page intro — the first thing a visitor reads. */
   tagline:
-    "I build data pipelines, models, and agents that keep working outside the notebook, with checks for the failures that don’t announce themselves.",
+    "I build data pipelines, machine learning models, and LLM agents. A lot of my work is about what happens when a run fails or bad data gets in.",
   /** Short "now" line under the tagline. */
   now: "Right now I’m a research assistant at Arizona State University, building the data pipeline behind a legal-AI project. I finished my M.S. in Computer Engineering in 2026.",
   /**
@@ -155,7 +155,7 @@ export const experiences: Experience[] = [
   {
     title: "Machine Learning Intern",
     headline: "Built customer segmentation models on 100GB+ of retail data",
-    company: "Cognifront Pvt. Ltd. — Consumer Intelligence & Business Analytics",
+    company: "Cognifront Pvt. Ltd. (consumer intelligence and business analytics)",
     companyShort: "Cognifront (startup)",
     duration: "Dec 2023 – Jun 2024",
     location: "India",
@@ -183,6 +183,6 @@ export const experiences: Experience[] = [
 // ─── Recognition ─────────────────────────────────────────────────────────────
 
 export const awards: { title: string; detail: string; year: string }[] = [
-  { title: "3rd place globally, AVEVA EcoTech Emerge", detail: "PolyHouse Automation — IoT crop monitoring with on-device ML", year: "2024–2025" },
+  { title: "3rd place globally, AVEVA EcoTech Emerge", detail: "PolyHouse Automation, IoT crop monitoring with on-device ML", year: "2024–2025" },
   { title: "2nd place, Smart India Hackathon", detail: "AI traffic optimization with GoogLeNet and fuzzy logic", year: "2022" },
 ];

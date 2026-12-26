@@ -13,7 +13,7 @@ import { ArrowRight, Play, RotateCcw, Search } from "lucide-react";
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ─── 1. Assume the run will die (checkpoint vs. restart) ─────────────────── */
+/* ─── 1. Save progress as you go (checkpoint vs. restart) ─────────────────── */
 
 const TOTAL = 10000;
 const SPEED = TOTAL / 3000; // filings per ms
@@ -135,7 +135,7 @@ function CheckpointDemo() {
   );
 }
 
-/* ─── 2. Don't trust a green checkmark (verify "success") ─────────────────── */
+/* ─── 2. Look at the output (verify "success") ─────────────────── */
 
 type Line = { text: string; tone?: "ok" | "bad" | "muted" | "cmd" };
 
@@ -228,7 +228,7 @@ function VerifyDemo() {
   );
 }
 
-/* ─── 3. Open the black box first (framework call vs. the loop it hides) ──── */
+/* ─── 3. Write a small version first (framework call vs. the loop it hides) ──── */
 
 const TRACE: { tag: string; text: string }[] = [
   { tag: "Thought", text: "I need to multiply two numbers. Use the calculator." },
@@ -303,22 +303,22 @@ function BlackBoxDemo() {
 const PRINCIPLES = [
   {
     id: "interruptions",
-    title: "Assume the run will die",
-    body: "Long jobs get interrupted: blocks, rate limits, preempted cluster jobs. I design so an interruption costs seconds, not the whole run.",
+    title: "Save progress as you go",
+    body: "Long jobs get blocked, rate-limited, or bumped off the cluster. The SEC scraper saves each release as it finishes, so a restart carries on from the last one.",
     demo: <CheckpointDemo />,
     source: { label: "SEC litigation pipeline", href: "/projects/sec-litigation-scraper" },
   },
   {
     id: "verify",
-    title: "Don’t trust a green checkmark",
-    body: "“Success” is a claim, not a result. I check what actually landed, because the failures that hurt most are the ones that don’t raise an error.",
+    title: "Look at the output",
+    body: "The SEC extraction step once reported success while saving no citations at all. I only found it by looking at the records, so I now check what was saved before building on it.",
     demo: <VerifyDemo />,
     source: { label: "SEC litigation pipeline", href: "/projects/sec-litigation-scraper" },
   },
   {
     id: "black-box",
-    title: "Open the black box first",
-    body: "Before I lean on an abstraction, I build the thing it hides, so I know what it adds, what it costs, and where it breaks.",
+    title: "Write a small version first",
+    body: "Before relying on a framework, I like to write a small version of what it does. For agent frameworks, that was miniagent.",
     demo: <BlackBoxDemo />,
     source: { label: "miniagent and agent-compare", href: "/projects/miniagent" },
   },
@@ -357,7 +357,6 @@ export default function HowIWork() {
             onClick={() => setActive(i)}
             onKeyDown={(e) => onKey(e, i)}
           >
-            <span className="how-tab-num tabular-nums">0{i + 1}</span>
             <span>{pr.title}</span>
           </button>
         ))}

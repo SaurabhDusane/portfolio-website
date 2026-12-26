@@ -2,7 +2,7 @@ import { ogCard, ogSize } from "@/lib/og";
 import { SITE_DOMAIN } from "@/lib/site";
 
 export const dynamic = "force-static";
-export const alt = "Saurabh Nilesh Dusane — ML, AI & Data Engineer";
+export const alt = "Saurabh Nilesh Dusane | ML, AI & Data Engineer";
 export const size = ogSize;
 export const contentType = "image/png";
 

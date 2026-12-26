@@ -65,7 +65,7 @@ export const articles: Article[] = [
     slug: "why-guardian-quarantines",
     title: "Why Guardian quarantines bad rows instead of failing the run",
     excerpt:
-      "When one pipeline stage breaks, stopping everything turns a local problem into an outage. Here is what Guardian does instead.",
+      "What Guardian does when one stage of a pipeline produces bad data, with the event log from a demo run.",
     category: "Technical notes",
     date: "2026-10-28",
     readTime: 4,
@@ -120,7 +120,7 @@ export const articles: Article[] = [
       { type: "h2", text: "Why not just fail loudly?" },
       {
         type: "p",
-        text: "Failing loudly is right when nothing downstream can be trusted. But most failures are local: one stage, one column, one bad upstream feed. Stopping the whole pipeline for that makes the damage bigger than it is. Quarantine keeps the blast radius the size of the actual problem, and it keeps the evidence for whoever has to find out why.",
+        text: "Failing loudly is right when nothing downstream can be trusted. But most failures are local: one stage, one column, one bad upstream feed. Stopping the whole pipeline for that makes the damage bigger than it is. Quarantine limits the damage to the part that broke, and keeps the bad rows for whoever has to find the cause.",
       },
       {
         type: "p",
@@ -130,9 +130,9 @@ export const articles: Article[] = [
   },
   {
     slug: "what-a-react-loop-needs",
-    title: "What a ReAct loop actually needs",
+    title: "What a ReAct loop needs",
     excerpt:
-      "I wrote a tool-calling agent with no framework to see what the loop really is. The loop is short; handling what goes wrong is the rest.",
+      "I wrote a tool-calling agent with no framework to see how the loop works. It turned out to be short, and the rest of the code deals with what goes wrong.",
     category: "Technical notes",
     date: "2026-10-28",
     readTime: 3,
@@ -164,16 +164,16 @@ I wrote the result to answer.txt.
       },
       {
         type: "p",
-        text: "That is the whole idea. Everything else is handling the ways it goes wrong.",
+        text: "The rest of the code deals with the ways this can go wrong.",
       },
       { type: "h2", text: "What the loop needs besides the loop" },
       {
         type: "list",
         items: [
-          "Errors are signals. A tool that throws doesn’t crash the agent. The exception goes back to the model as an error result, so it can try something else.",
+          "Error handling. When a tool throws, the exception goes back to the model as an error result, so it can try something else.",
           "Loop detection. If the model makes the same tool call twice in a row, the agent stops with stop_reason=loop_detected instead of burning tokens.",
           "Memory trimming. Once the conversation passes its token budget, the oldest tool calls and results are dropped first. The system prompt and the latest user message always stay.",
-          "Isolation. Generated code runs in a separate Python process with a timeout, never inside the agent itself.",
+          "Isolation. Generated code runs in a separate Python process with a timeout.",
         ],
       },
       {
@@ -325,7 +325,7 @@ I wrote the result to answer.txt.
     slug: "rationality-vs-practicality",
     title: "Rationality vs Practicality: A Modern Approach",
     excerpt:
-      "Rationality and practicality as partners, not rivals: a good decision has to be sound in theory and workable in practice.",
+      "Why a good decision has to be sound in theory and workable in practice.",
     category: "Ethics & reasoning",
     date: "2023-11-07",
     readTime: 3,
