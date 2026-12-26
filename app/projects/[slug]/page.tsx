@@ -46,7 +46,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const project = findProject(slug);
   if (!project) return { title: "Project not found" };
 
-  const description = project.caseStudy?.problem?.trim() || project.summary;
+  // The one-line summary: search results cut anything much longer.
+  const description = project.summary;
 
   return {
     title: project.title,

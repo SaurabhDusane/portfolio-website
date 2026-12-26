@@ -31,7 +31,7 @@ export default function OpengraphImage() {
     eyebrow: "Portfolio",
     title: "Saurabh Nilesh Dusane",
     highlight: "ML, AI & Data Engineer",
-    body: "Data pipelines, models, and agents that keep working outside the notebook.",
+    body: "Data pipelines, machine learning models, and LLM agents.",
     footer: SITE_DOMAIN ?? "Work, writing, and resume",
     art: <Pipeline />,
   });
