@@ -181,8 +181,7 @@ export default function SkillMap() {
       </div>
       {notPython.length > 0 && notPython.length < projects.length / 2 && (
         <p className="t-small mt-6">
-          Python isn’t shown as its own skill: every project uses it
-          {notPython.length === 1 ? ` except ${notPython[0].title}` : ` except ${notPython.length}`}.
+          Python is left out because most of these projects use it.
         </p>
       )}
     </div>

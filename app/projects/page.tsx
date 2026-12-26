@@ -17,7 +17,7 @@ export default function ProjectsPage() {
     <div className="page">
       <h1 className="t-h1">Work</h1>
       <p className="t-body mt-3 max-w-[600px]">
-        Things I’ve built, from LLM agents to data pipelines and applied ML. Each one lists the result that best sums it up.
+        LLM agents, data pipelines, and applied machine learning. The ones marked “Case study” have a full write-up.
       </p>
 
       <section className="mt-12" aria-labelledby="selected-heading">

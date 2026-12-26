@@ -24,8 +24,8 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Saurabh Nilesh Dusane — ML, AI & Data Engineer",
-    template: "%s — Saurabh Dusane",
+    default: "Saurabh Nilesh Dusane | ML, AI & Data Engineer",
+    template: "%s | Saurabh Dusane",
   },
   description: DESCRIPTION,
   applicationName: "Saurabh Dusane",
@@ -44,12 +44,12 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: "Saurabh Dusane",
-    title: "Saurabh Nilesh Dusane — ML, AI & Data Engineer",
+    title: "Saurabh Nilesh Dusane | ML, AI & Data Engineer",
     description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Saurabh Nilesh Dusane — ML, AI & Data Engineer",
+    title: "Saurabh Nilesh Dusane | ML, AI & Data Engineer",
     description: DESCRIPTION,
     creator: "@SaurabhDusane",
   },

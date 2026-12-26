@@ -28,7 +28,7 @@ export const currentlyBuilding: BuildingItem[] = [
     repo: "SaurabhDusane/guardian",
     status: "Active",
     tone: "active",
-    detail: "Evaluating the diagnosis agent on a labelled case for every stage and fault type.",
+    detail: "Measuring how well a small local model can find and fix broken pipeline stages.",
   },
   {
     title: "fp8-kvcache",

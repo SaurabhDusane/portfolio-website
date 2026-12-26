@@ -131,8 +131,8 @@ export const projects: Project[] = [
     description:
       "A self-healing maintenance layer that attaches to an existing ETL pipeline. It validates every stage’s output; when a stage goes bad, the bad rows are quarantined (never dropped), consumers keep reading the stage’s last good snapshot or a declared fallback, and the rest of the pipeline keeps running. Once the stage is fixed, its quarantined rows are replayed. An advisory LLM agent can diagnose the failure and propose a verified fix as a draft pull request.",
     summary:
-      "A self-healing layer for existing ETL pipelines: it quarantines bad rows, keeps downstream stages running, and lets an LLM diagnose the failure.",
-    stat: "Broken on purpose 189 times without losing a row",
+      "Attaches to an existing ETL pipeline, sets bad rows aside, and keeps the other stages running. An LLM can help find the cause.",
+    stat: "189 simulated failures, no rows lost",
     featured: true,
     tracks: ["data", "ai"],
     techStack: ["Python", "Pandera", "DuckDB", "Parquet", "Dagster", "LLM agents"],
@@ -142,7 +142,7 @@ export const projects: Project[] = [
     // from its bench/failures.json: update them if the failure test is run again.
     caseStudy: {
       problem:
-        "When one stage of a data pipeline produces bad output, the usual options are both bad: stop the whole run, including stages that never touched the bad data, or let the bad rows flow into the numbers people read the next morning. Guardian handles the space in between: contain the failure, keep everything else running, and help find out why it happened.",
+        "When one stage of a data pipeline produces bad output, you can stop the whole run, including stages that never touched the bad data, or let the bad rows flow into the numbers people read the next morning. Guardian isolates the stage that failed, keeps the rest running, and collects the evidence needed to find the cause.",
       context: [
         "Attaches to an existing pipeline, declared once in YAML: stages, schemas, quarantine thresholds and fallback edges",
         "Runs as a standalone DAG runner or as a Dagster plugin, with the same repair behaviour in both",
@@ -167,20 +167,20 @@ export const projects: Project[] = [
         {
           title: "Keep the core independent of the orchestrator",
           detail:
-            "The value is in the repair rules (what to promote, what to quarantine, which snapshot a consumer reads), and those shouldn’t depend on who schedules the stages. A layering test keeps Dagster out of the core, so every scenario runs unchanged against both runners.",
+            "The repair rules (what to promote, what to quarantine, which snapshot a consumer reads) shouldn’t depend on which tool schedules the stages. A layering test keeps Dagster out of the core, so every scenario runs unchanged against both runners.",
         },
         {
-          title: "Never lose a row silently",
+          title: "Account for every row",
           detail:
             "Every row handed to a stage ends up in exactly one place: the promoted snapshot or quarantine. Rejected batches quarantine their good rows too, quarantine is append-only, and replay merges by key. Property tests check the invariant on randomly generated bad data.",
         },
         {
-          title: "Reroute where the data is read, not in the graph",
+          title: "Pick the snapshot when it’s read",
           detail:
             "Dagster’s graph is static, so instead of rewriting it per failure, Guardian decides which snapshot each consumer reads. The pipeline keeps flowing, and an asset check shows exactly which stage is degraded and why.",
         },
         {
-          title: "Limit the agent in code, not in the prompt",
+          title: "Enforce the agent’s limits in code",
           detail:
             "The agent only sees a read-only view of Guardian, can only commit to its own fix branches, can create a draft pull request but never merge, and can’t act on an unknown diagnosis. Each limit is enforced and tested.",
         },
@@ -194,7 +194,7 @@ export const projects: Project[] = [
       ],
       futureWork: [
         "Catch small, plausible errors, such as every amount being 2% too high, by comparing totals with a second source",
-        "Run the diagnosis and fix evaluations against a real model",
+        "Add harder diagnosis cases, and repeat the evaluations with a larger model",
       ],
     },
   },
@@ -205,7 +205,7 @@ export const projects: Project[] = [
     bench: { kind: "summary-folder", repo: "SaurabhDusane/fp8-kvcache", path: "bench/results/summary" },
     description:
       "A quantized, tiered KV-cache for LLM inference. The first part is a Triton paged-attention decode kernel that reads an FP8 (e4m3) KV-cache with fused dequantization, to be benchmarked against a PyTorch reference, FlashInfer and vLLM’s FP8 path, with roofline analysis. The second is tiered offload from GPU to pinned CPU memory with async prefetch. No results yet: every number will come from saved benchmark runs.",
-    summary: "A Triton decode kernel that reads an FP8 KV-cache, to shrink memory during LLM inference. In progress.",
+    summary: "A Triton decode kernel that reads an FP8 KV-cache, to use less memory during LLM inference.",
     stat: "In progress, no results yet",
     tracks: ["ai", "ml"],
     techStack: ["Python", "Triton", "CUDA", "vLLM", "LLM inference"],
@@ -217,8 +217,8 @@ export const projects: Project[] = [
     slug: "miniagent",
     title: "miniagent",
     description:
-      "A ReAct-style agent written from first principles, with no framework. The reasoning-and-acting loop, tool calling, and trace logging are implemented directly, so every step the agent takes is visible instead of hidden behind an abstraction.",
-    summary: "A ReAct agent built from first principles, with the reasoning loop, tool calls and trace logging written by hand.",
+      "A ReAct agent written without a framework. The reasoning loop, tool calling and trace logging are written directly against Anthropic’s API, and every step the agent takes can be read in its log.",
+    summary: "A ReAct agent written without a framework, in about 240 lines of Python for the main loop.",
     stat: "23 of 24 test tasks with a small local model",
     featured: true,
     tracks: ["ai"],
@@ -231,7 +231,7 @@ export const projects: Project[] = [
     // Drafted from the repository README.
     caseStudy: {
       problem:
-        "Most agents sit on top of thick frameworks. That’s fine until you need to know exactly how tool results are fed back to the model, how the model decides to stop, or how a runaway loop gets caught. miniagent implements the ReAct loop directly against Anthropic’s Messages API, so every one of those decisions is explicit and testable.",
+        "I wanted to know exactly how an agent framework feeds tool results back to the model, decides when to stop, and catches a runaway loop. miniagent implements the ReAct loop directly against Anthropic’s Messages API, where each of those decisions can be read and tested.",
       context: [
         "The raw Anthropic SDK, with no LangChain, LangGraph or other agent framework",
         "Built-in tools: a calculator, file reading and writing, Python execution and web search",
@@ -255,24 +255,24 @@ export const projects: Project[] = [
             "The whole loop is about 240 lines of Python on the raw Anthropic SDK, so every step can be traced and tested, and it’s the baseline that agent-compare runs against the LangGraph version.",
         },
         {
-          title: "Errors are signals, not crashes",
+          title: "Send tool errors back to the model",
           detail:
-            "A tool that throws doesn’t stop the agent. The exception goes back to the model as an error result, so it can try something else.",
+            "When a tool throws, the exception goes back to the model as an error result and the agent carries on, so the model can try something else.",
         },
         {
-          title: "Detect loops",
+          title: "Stop on repeated calls",
           detail:
             "If the model makes the same tool call twice in a row, the agent stops with stop_reason=loop_detected instead of burning tokens.",
         },
         {
-          title: "Trim memory, but keep what matters",
+          title: "Drop old tool results first",
           detail:
-            "Once the conversation passes its token budget, the oldest tool calls and results go first. The system prompt and the latest user message always stay.",
+            "Once the conversation passes its token budget, the oldest tool calls and results are removed. The system prompt and the latest user message always stay.",
         },
         {
-          title: "Run generated code somewhere else",
+          title: "Run generated code in its own process",
           detail:
-            "run_python writes the code to a temporary file and runs it in a separate Python process with a timeout. Code never runs inside the agent itself.",
+            "run_python writes the code to a temporary file and runs it in a separate Python process with a timeout.",
         },
       ],
       results: [
@@ -296,7 +296,7 @@ export const projects: Project[] = [
     title: "Desktop AI Agent",
     description:
       "A Windows assistant that runs on local models through Ollama. It can see which windows are open, bring one to the front, click a button or fill in a field, but every action goes through one permission check first. Reading is allowed, changes need a yes, and every click and text entry asks again. In progress.",
-    summary: "A Windows assistant on local models that can click and type in other apps, but has to ask first, every time.",
+    summary: "A Windows assistant that runs on local models and can click buttons and fill in fields in other apps.",
     stat: "Every click and text entry needs approval",
     tracks: ["ai"],
     techStack: ["Python", "PySide6", "Ollama", "Agents"],
@@ -307,7 +307,7 @@ export const projects: Project[] = [
     // from its roadmap. Recount the tools and rounds when that code changes.
     caseStudy: {
       problem:
-        "A model that can use your computer is useful, and it’s also a program that sometimes misreads things, with access to your apps. This project is about that risk: what has to sit between the model and the desktop so that a wrong answer doesn’t turn into a wrong click.",
+        "A model that can use your computer will sometimes misread what’s on it. Most of this project is the part between the model and the desktop, so that a wrong answer doesn’t turn into a wrong click.",
       context: [
         "Windows first, with a PySide6 chat window and models running locally in Ollama",
         "It works through UI Automation, the interface Windows gives accessibility tools, so it acts on named buttons and fields rather than screen positions",
@@ -315,7 +315,7 @@ export const projects: Project[] = [
         "The model never gets a shell or free use of the mouse and keyboard, and it can open only three apps: Notepad, Calculator and File Explorer",
       ],
       approach:
-        "The model can only ask. Each request goes to a single registry, which checks the arguments, looks up how risky the tool is, and then runs it, asks the user, or refuses. A refusal goes back to the model as an error, so it’s told plainly that nothing happened.\n\nAround that sit a scheduler that runs reads side by side but changes one at a time, a dashboard showing each step as it happens, a read-only mode, and an emergency stop that blocks every tool until the app is restarted.",
+        "The model can’t act directly. Each request goes to a single registry, which checks the arguments, looks up how risky the tool is, and then runs it, asks the user, or refuses. A refusal goes back to the model as an error, so it’s told plainly that nothing happened.\n\nAround that sit a scheduler that runs reads side by side but changes one at a time, a dashboard showing each step as it happens, a read-only mode, and an emergency stop that blocks every tool until the app is restarted.",
       architecture: {
         description: "The path every tool request takes.",
         mermaid: `flowchart LR
@@ -341,7 +341,7 @@ export const projects: Project[] = [
             "Things can change while a dialog is open. The rules are checked a second time just before the tool runs, so pressing emergency stop during an approval still blocks the action.",
         },
         {
-          title: "Refuse to guess",
+          title: "Stop when two things match",
           detail:
             "If a request matches two windows or two buttons, nothing is clicked. The model gets an error saying how many matched, and has to be more specific.",
         },
@@ -354,7 +354,7 @@ export const projects: Project[] = [
       results: [
         "One path from the model to the desktop, with the same checks for every tool",
         "About 80 tests covering permissions, approvals, the scheduler and the audit log, run on Windows and Linux",
-        "The tests use stand-ins for real Windows apps, so they cover the rules, not how well a model uses them",
+        "The tests use stand-ins for real Windows apps, so they cover the rules but don’t show how well a model uses them",
       ],
       futureWork: [
         "Record a full run on a Windows desktop with a local model",
@@ -367,9 +367,9 @@ export const projects: Project[] = [
     slug: "agent-compare",
     title: "agent-compare",
     description:
-      "miniagent rebuilt in LangGraph, plus a shared benchmark harness that runs both versions on identical tasks. The point is to isolate what the framework adds, and what it costs.",
-    summary: "miniagent rebuilt in LangGraph, plus a benchmark harness that runs both versions on identical tasks.",
-    stat: "Framework vs. from-scratch on the same tasks",
+      "miniagent rebuilt in LangGraph, plus a shared benchmark for running both versions on identical tasks, to measure what the framework adds and what it costs. No results are published yet.",
+    summary: "miniagent rebuilt in LangGraph, plus a benchmark for running both versions on identical tasks.",
+    stat: "In progress, no results yet",
     tracks: ["ai"],
     techStack: ["Python", "LangGraph", "Agents", "Benchmarking"],
     githubLink: "", // TODO: awaiting repo URL
@@ -402,7 +402,7 @@ export const projects: Project[] = [
     // repository, so don't add one here until there is.
     caseStudy: {
       problem:
-        "It’s hard to test a survey before sending it. You need answers to see whether the export makes sense and the analysis works, and real respondents only give you one try. SynthSurvey produces stand-in answers for that rehearsal, and is careful that nobody mistakes them for the real thing.",
+        "It’s hard to test a survey before sending it. You need answers to see whether the export makes sense and the analysis works, and real respondents only give you one try. SynthSurvey writes stand-in answers for a trial run, and labels every one of them as synthetic.",
       context: [
         "Works from the link to any public Google Form, with no access to the form owner’s account",
         "Covers ten question types, from short text to checkbox grids; image questions are flagged as unsupported",
@@ -424,7 +424,7 @@ export const projects: Project[] = [
       },
       decisions: [
         {
-          title: "Plan the mix in code, not in the prompt",
+          title: "Work out the mix of people first",
           detail:
             "Asking a model for half women and half men gets you roughly that. So the counts are worked out first and handed to each persona, and the persona is corrected afterwards if the model ignored them.",
         },
@@ -439,9 +439,9 @@ export const projects: Project[] = [
             "If you upload real responses, each choice or scale question gets a score from 0 to 100 for how closely the two sets of answers match, weakest first. Free text isn’t scored, and the app says so.",
         },
         {
-          title: "Expect long runs to break",
+          title: "Save each response as it arrives",
           detail:
-            "Each response is saved as it arrives, so an interrupted run can pick up where it stopped. If the first ten all fail, the run stops by itself, since that’s usually a bad key or a retired model.",
+            "An interrupted run can pick up where it stopped. If the first ten responses all fail, the run stops, since that’s usually a bad key or a retired model.",
         },
       ],
       results: [
@@ -457,9 +457,9 @@ export const projects: Project[] = [
     slug: "can-i-go",
     title: "Can I Go?",
     description:
-      "An assistant skill for students, built for the Cubbie Hackathon. It plans every Canvas assignment to be finished a day before it’s due, so that when a friend asks you to something, the answer is usually yes. It’s a set of written instructions for the Cubbie assistant, not an app.",
-    summary: "An assistant skill that plans Canvas work to finish a day early, so students can say yes to the rest of college.",
-    stat: "Plans to a day before the deadline",
+      "An assistant skill for students, built for the Cubbie Hackathon. It plans every Canvas assignment to be finished a day before it’s due, which leaves room to say yes when friends ask. It has no code of its own: it’s a set of written instructions for the Cubbie assistant.",
+    summary: "An assistant skill that plans a student’s Canvas assignments around the rest of their week.",
+    stat: "Aims to finish a day before each deadline",
     tracks: ["ai"],
     techStack: ["Agents", "Cubbie", "Canvas", "Google Calendar"],
     githubLink: "https://github.com/SaurabhDusane/can-i-go",
@@ -489,17 +489,17 @@ export const projects: Project[] = [
       },
       decisions: [
         {
-          title: "Rank by room left, not by due date",
+          title: "Start with whatever has the least room",
           detail:
             "The nearest deadline isn’t always the most urgent one. Comparing free hours with hours needed catches the big project that looks far away.",
         },
         {
-          title: "Don’t make up estimates",
+          title: "Ask how long the work takes",
           detail:
             "It uses the time an assignment states, or asks once and remembers. Afterwards it asks how long the work really took and adjusts its next guess for that course.",
         },
         {
-          title: "Set limits on the assistant too",
+          title: "Limit how often it messages",
           detail:
             "It sends at most three messages a day that nobody asked for, none between 11 pm and 8 am, and adds nothing to a calendar without a yes. If a student stops replying for three days, it pauses.",
         },
@@ -518,8 +518,8 @@ export const projects: Project[] = [
     title: "Sprint Chat Tracker",
     description:
       "A sprint tracker with no forms. You tell a chat what you worked on, a language model turns that into a task, hours and a status, and the team’s dashboard fills itself in. Admins can ask for a chart in plain English.",
-    summary: "A sprint tracker where you log work by chatting, and the team’s dashboard fills itself in.",
-    stat: "Work logged by chat, no forms",
+    summary: "A sprint tracker where people log work by telling a chat what they did.",
+    stat: "Reads the task, hours and status from each message",
     tracks: ["ai"],
     techStack: ["TypeScript", "Next.js", "PostgreSQL", "Prisma", "LLM APIs"],
     githubLink: "https://github.com/SaurabhDusane/sprint-tool",
@@ -549,12 +549,12 @@ export const projects: Project[] = [
       },
       decisions: [
         {
-          title: "Let the model choose a chart, not write a query",
+          title: "Let the model pick from prepared charts",
           detail:
             "When an admin asks for a chart, the model picks a type, a measure, a grouping and a time range from fixed lists. The app checks that the combination makes sense and runs one of its own prepared queries, so the model’s output never reaches the database as a query.",
         },
         {
-          title: "Don’t guess when it can’t read a message",
+          title: "Flag the messages it can’t read",
           detail:
             "It tries twice. After that it saves the message with zero hours, marks it as needing review, and tells the person so.",
         },
@@ -577,7 +577,7 @@ export const projects: Project[] = [
     title: "ServiceHub",
     description:
       "A booking marketplace for local services such as tutoring, haircuts and cleaning, built with Ruby on Rails. Customers find a provider, see open times and book. The hard part is making sure two people can’t take the same slot, and here the database enforces that.",
-    summary: "A Rails marketplace for booking local services, where the database itself rules out double bookings.",
+    summary: "A Rails marketplace for booking local services such as tutoring, haircuts and cleaning.",
     stat: "Double bookings ruled out by the database",
     techStack: ["Ruby on Rails", "PostgreSQL", "Sidekiq", "Stripe", "Hotwire"],
     githubLink: "https://github.com/SaurabhDusane/servicehub-rails",
@@ -610,7 +610,7 @@ export const projects: Project[] = [
         {
           title: "Put the rule in the database",
           detail:
-            "A check in the app can always lose a race. The rule sits on the bookings table itself, so it holds however many requests arrive at once.",
+            "A check in the app can pass for two people at the same moment. The rule sits on the bookings table, so it holds however many requests arrive at once.",
         },
         {
           title: "Copy the price onto the booking",
@@ -636,8 +636,8 @@ export const projects: Project[] = [
     slug: "judge-ai",
     title: "Judge AI",
     description:
-      "A stacking-ensemble pipeline for predicting how legal cases end, built on 10,914 cases. It writes an HTML report, so each result can be inspected rather than taken on faith.",
-    summary: "A stacking ensemble for predicting how legal cases end, with an HTML report for inspecting the results.",
+      "A stacking-ensemble pipeline for predicting how legal cases end, built on 10,914 cases. It writes an HTML report for looking through the results.",
+    summary: "A stacking ensemble for predicting how legal cases end, with an HTML report for looking through the results.",
     stat: "Built on 10,914 cases",
     keyNumbers: [{ value: "10,914", label: "legal cases" }],
     tracks: ["ml"],
@@ -677,8 +677,8 @@ export const projects: Project[] = [
         "Given 20 scores for things like monsoon intensity, drainage, deforestation and dam quality, how likely is a flood? The project compares seven models on that question, from linear regression to a neural network, to see how much the extra complexity is worth.",
       context: [
         "1,117,957 labelled rows and 20 numeric features from Kaggle’s Playground Series (Season 4, Episode 5)",
-        "The target is a probability between 0.285 and 0.725, so this is regression, not classification",
-        "The data is synthetic, so the scores say which model fits it best, not how well a real flood can be predicted",
+        "The target is a probability between 0.285 and 0.725, so this is a regression problem",
+        "The data is synthetic, so the scores don’t show how well a real flood could be predicted",
         "Final project for the Data Mining course (CSE 572) at Arizona State University, built with Hrisika Akila Jagdeep and Neeraj Suresh Narayanan",
       ],
       approach:
@@ -718,7 +718,7 @@ export const projects: Project[] = [
     title: "SEC Litigation Release Scraper",
     description:
       "A fault-tolerant scraper that turned 10,914 SEC litigation releases, from 1993 to 2026, into one queryable dataset. An async worker pool with SQLite checkpoint/resume keeps collection going through WAF blocks and rate limits. It runs on ASU’s Sol HPC cluster via SLURM.",
-    summary: "A fault-tolerant scraper that makes SEC litigation releases queryable, built to survive WAF blocks and rate limits.",
+    summary: "Collects SEC litigation releases into one queryable dataset, and picks up where it stopped when the site blocks it.",
     stat: "10,914 releases, run on ASU’s Sol HPC",
     featured: true,
     keyNumbers: [{ value: "10,914", label: "litigation releases, 1993 to 2026" }, { value: "39", label: "fields for each release" }],
@@ -735,7 +735,7 @@ export const projects: Project[] = [
         "10,000+ litigation releases to collect from the SEC website",
         "A site that resists automated access with WAF blocking and rate limits",
         "Long-running jobs on ASU’s Sol HPC cluster, scheduled through SLURM",
-        "Downstream research depends on the data being correct, not just present",
+        "The research that follows depends on the data being correct",
       ],
       approach:
         "Collection runs as an async worker pool. Every release is checkpointed in SQLite, so a job that gets blocked, rate-limited, or pre-empted on the cluster resumes where it stopped instead of starting over.\n\nExtracted text becomes a 39-field knowledge graph linking legal actors, statutes, and enforcement outcomes, so questions that span several cases and parties can be answered with a query instead of by reading filings. I also designed the NER entity-annotation schema and curated the labeled dataset used for entity extraction.",
@@ -755,7 +755,7 @@ export const projects: Project[] = [
             "A long scrape against a site that blocks automated traffic will be interrupted. Recording progress per release in SQLite makes each interruption cheap: restart the job and it continues from the last checkpoint. A test kills the scraper partway and starts it again: nothing is lost, and nothing already saved is fetched twice.",
         },
         {
-          title: "Treat “success” as a claim to verify",
+          title: "Repair the records with missing citations",
           detail:
             "The extraction layer once reported success while returning zero citations, silently corrupting downstream data. I traced the failure and built a recovery layer to repair the affected records.",
         },
@@ -775,9 +775,9 @@ export const projects: Project[] = [
     slug: "indiakanoon-scraper",
     title: "IndiaKanoon Legal Case Scraper",
     description:
-      "A scraper for Bombay High Court land-dispute cases. It hides each case’s outcome during collection, so the data stays usable for honest outcome prediction later.",
-    summary: "A scraper for Bombay High Court land-dispute cases that hides outcomes during collection to keep downstream prediction honest.",
-    stat: "Outcome masking for research integrity",
+      "A scraper for Bombay High Court land-dispute cases. It hides each case’s outcome during collection, so the data can still be used to test predictions later.",
+    summary: "Collects Bombay High Court land-dispute cases with each outcome hidden, so they can be used to test predictions.",
+    stat: "Outcomes hidden during collection",
     techStack: ["Python", "Data Engineering", "Legal AI"],
     githubLink: "", // TODO: awaiting repo URL
     year: 2025,
@@ -787,7 +787,7 @@ export const projects: Project[] = [
     slug: "video-to-3d-mesh",
     title: "Video-to-3D Mesh Reconstruction",
     description:
-      "A COLMAP + Open3D pipeline that reconstructs 3D meshes from video. Along the way I documented a useful negative result: masking out the object made the COLMAP reconstruction collapse.",
+      "A COLMAP + Open3D pipeline that reconstructs 3D meshes from video. I also wrote up what went wrong: masking out the object made the COLMAP reconstruction collapse.",
     summary: "A COLMAP + Open3D pipeline that reconstructs 3D meshes from video.",
     stat: "Documented why object masking broke reconstruction",
     techStack: ["Python", "Computer Vision", "COLMAP", "Open3D"],
@@ -813,7 +813,7 @@ export const projects: Project[] = [
     // repository, which `make real-data` rewrites. Keep them in step.
     caseStudy: {
       problem:
-        "An emergency room needs to know two things early: how many people will come in, and which of them can’t wait. Expect too few and patients wait too long. Expect too many and staff are there with nothing to do.",
+        "An emergency room needs to know two things early: how many people will come in, and which of them can’t wait. If the estimate is too low, patients wait too long; if it’s too high, staff have nothing to do.",
       context: [
         "Urgency: 58,124 visits with a nurse’s triage level, from the CDC’s national survey of emergency visits, 2018 to 2022",
         "Demand: 142,001 arrivals at one Iowa hospital, by hour, 2014 to 2017",
