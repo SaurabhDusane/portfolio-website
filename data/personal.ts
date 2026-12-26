@@ -162,7 +162,7 @@ export const experiences: Experience[] = [
     bullets: [
       "Cleaned and combined 100GB+ of retail data from several sources into one analytics-ready dataset",
       "Built PyTorch classification models for customer segmentation and targeted pricing",
-      "Modeled 5,000+ logistics records; the routing changes that came out of it improved distribution efficiency by 18%",
+      "Modeled 5,000+ logistics records, which led to changes in how deliveries were routed",
       "Built the Streamlit dashboards the non-technical team used day to day",
     ],
   },
