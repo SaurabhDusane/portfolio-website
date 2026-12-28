@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
 import { articles } from "@/data";
 import type { Article, NoteBlock } from "@/data/writing";
-import { findArticle, formatArticleDate, relatedArticles, seriesParts } from "@/data/writing";
+import { findArticle, formatArticleDate, publisherOf, relatedArticles, seriesParts } from "@/data/writing";
 import ArticleRow from "@/components/ArticleRow";
 
 // Static export: prerender every piece at build time.
@@ -172,10 +172,19 @@ export default async function ArticlePage({ params }: PageProps) {
           )}
           {article.url && (
             <div className="mt-10">
-              <a href={article.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary" data-cursor="Opens Medium ↗">
-                Read the full essay on Medium <ArrowUpRight size={16} aria-hidden="true" />
+              <a href={article.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary" data-cursor={`Opens ${publisherOf(article.url)} ↗`}>
+                Read the full essay on {publisherOf(article.url)} <ArrowUpRight size={16} aria-hidden="true" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
+              {article.earlier && (
+                <p className="t-small mt-4">
+                  The first version is on{" "}
+                  <a href={article.earlier.url} target="_blank" rel="noopener noreferrer" className="link">
+                    {publisherOf(article.earlier.url)}
+                  </a>
+                  , from {article.earlier.date.slice(0, 4)}.
+                </p>
+              )}
             </div>
           )}
         </>

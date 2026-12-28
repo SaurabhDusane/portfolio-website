@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 // schema.org Person — helps search engines connect this site to the same
-// person on GitHub, LinkedIn, Medium and X.
+// person on GitHub, LinkedIn, the blog, Medium and X.
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -31,7 +31,7 @@ const personJsonLd = {
     { "@type": "CollegeOrUniversity", name: "Arizona State University" },
     { "@type": "CollegeOrUniversity", name: "Savitribai Phule Pune University" },
   ],
-  sameAs: [personalInfo.github, personalInfo.linkedin, personalInfo.medium, personalInfo.twitter],
+  sameAs: [personalInfo.github, personalInfo.linkedin, personalInfo.blog, personalInfo.medium, personalInfo.twitter],
 };
 
 /**

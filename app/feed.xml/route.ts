@@ -9,7 +9,7 @@ const esc = (s: string) =>
 /**
  * RSS 2.0 feed of technical notes and essays, written to out/feed.xml at
  * build time. Each item links to its page on this site (essays then link on
- * to Medium), so readers land here first.
+ * to the full piece), so readers land here first.
  */
 export function GET() {
   const items = articlesByDate

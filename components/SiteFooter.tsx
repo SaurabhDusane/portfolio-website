@@ -1,12 +1,12 @@
-import { FaGithub, FaLinkedin, FaMedium, FaXTwitter } from "react-icons/fa6";
-import { Mail } from "lucide-react";
+import { FaGithub, FaLinkedin, FaXTwitter } from "react-icons/fa6";
+import { Mail, PenLine } from "lucide-react";
 import { personalInfo } from "@/data";
 
 const socials = [
   { label: "Email", href: `mailto:${personalInfo.email}`, icon: <Mail size={18} /> },
   { label: "GitHub", href: personalInfo.github, icon: <FaGithub size={18} /> },
   { label: "LinkedIn", href: personalInfo.linkedin, icon: <FaLinkedin size={18} /> },
-  { label: "Medium", href: personalInfo.medium, icon: <FaMedium size={18} /> },
+  { label: `${personalInfo.blogName}, my blog`, href: personalInfo.blog, icon: <PenLine size={18} /> },
   { label: "X", href: personalInfo.twitter, icon: <FaXTwitter size={18} /> },
 ];
 

@@ -18,6 +18,10 @@ export const personalInfo = {
   website: "https://portfolio-website-two-sigma-63.vercel.app",
   github: "https://github.com/SaurabhDusane",
   linkedin: "https://www.linkedin.com/in/saurabh-dusane",
+  /** The blog, where new essays are published. */
+  blog: "https://blog-website-beta-pink.vercel.app",
+  blogName: "Second Ink",
+  /** Where the essays up to 2024 were published. */
   medium: "https://medium.com/@saurndusane13",
   twitter: "https://x.com/SaurabhDusane",
   formspreeId: "xojapzeo",

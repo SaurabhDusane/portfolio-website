@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { track } from "@/lib/analytics";
+import { personalInfo } from "@/data/personal";
 
 const SITES: [RegExp, string][] = [
   [/(^|\.)github\.com$/, "GitHub"],
@@ -12,7 +13,7 @@ const SITES: [RegExp, string][] = [
 
 /**
  * One listener for the whole site: records resume downloads and clicks out to
- * GitHub, Medium, LinkedIn and X, without touching every link component.
+ * GitHub, the blog, Medium, LinkedIn and X, without touching every link component.
  */
 export default function TrackClicks() {
   useEffect(() => {
@@ -26,7 +27,10 @@ export default function TrackClicks() {
         return;
       }
       if (!/^https?:$/.test(url.protocol)) return;
-      const site = SITES.find(([re]) => re.test(url.hostname))?.[1] ?? url.hostname;
+      const site =
+        url.origin === personalInfo.blog
+          ? personalInfo.blogName
+          : (SITES.find(([re]) => re.test(url.hostname))?.[1] ?? url.hostname);
       track("Outbound click", { site, page });
     };
     document.addEventListener("click", onClick, { capture: true });

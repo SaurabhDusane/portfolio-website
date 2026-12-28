@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, FileText } from "lucide-react";
-import { FaGithub, FaLinkedin, FaMedium, FaXTwitter } from "react-icons/fa6";
+import { CalendarDays, FileText, PenLine } from "lucide-react";
+import { FaGithub, FaLinkedin, FaXTwitter } from "react-icons/fa6";
 import { contactInfo, personalInfo } from "@/data";
 import ContactForm from "./ContactForm";
 import CopyEmail from "@/components/CopyEmail";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 const elsewhere = [
   { label: "GitHub", href: personalInfo.github, icon: FaGithub, detail: "Guardian, miniagent, and the FP8 kernel" },
   { label: "LinkedIn", href: personalInfo.linkedin, icon: FaLinkedin, detail: "Experience and background" },
-  { label: "Medium", href: personalInfo.medium, icon: FaMedium, detail: "The essays" },
+  { label: personalInfo.blogName, href: personalInfo.blog, icon: PenLine, detail: "My blog" },
   { label: "X", href: personalInfo.twitter, icon: FaXTwitter, detail: "Occasional posts" },
 ];
 

@@ -21,7 +21,7 @@ export function buildSearchIndex(): SearchItem[] {
   const pages: SearchItem[] = [
     { kind: "Page", title: "Home", hint: personalInfo.role, href: "/", keywords: "start currently building" },
     { kind: "Page", title: "Work", hint: "All projects", href: "/projects", keywords: "projects portfolio earlier work" },
-    { kind: "Page", title: "Writing", hint: "Technical notes and essays", href: "/writing", keywords: "blog essays notes medium rss feed" },
+    { kind: "Page", title: "Writing", hint: "Technical notes and essays", href: "/writing", keywords: "blog second ink essays notes medium rss feed" },
     {
       kind: "Page",
       title: "About",

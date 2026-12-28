@@ -257,7 +257,8 @@ export default function AboutPage() {
                 {latestEssay && (
                   <>
                     {" "}
-                    Most recent essay: <em>{latestEssay.title}</em>.
+                    Most recent essay: <em>{latestEssay.title}</em>
+                    {/[?!.]$/.test(latestEssay.title) ? "" : "."}
                   </>
                 )}
               </p>
@@ -265,7 +266,11 @@ export default function AboutPage() {
                 Read the writing <ArrowRight size={14} />
               </Link>
               <p className="t-small mt-3">
-                The essays are also on{" "}
+                New essays go up on my blog,{" "}
+                <a href={personalInfo.blog} target="_blank" rel="noopener noreferrer" className="link">
+                  {personalInfo.blogName}
+                </a>
+                . The ones up to 2024 are on{" "}
                 <a href={personalInfo.medium} target="_blank" rel="noopener noreferrer" className="link">
                   Medium
                 </a>
