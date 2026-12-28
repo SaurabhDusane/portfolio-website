@@ -11,6 +11,7 @@ import {
   projects,
   articlesByDate,
   recommendations,
+  publisherOf,
 } from "@/data";
 import { contactInfo } from "@/data/contact";
 import { repoUrl } from "@/data/projects";
@@ -96,7 +97,7 @@ export function askDocuments(): AskDocument[] {
     url: `/writing/${a.slug}`,
     text: a.body
       ? lines(a.excerpt, ...a.body.map((b) => ("text" in b ? b.text : b.items.join(" "))))
-      : lines(`Published ${a.date} on Medium. ${a.excerpt}`, a.summary, a.points?.join(" ")),
+      : lines(`Published ${a.date} on ${publisherOf(a.url!)}. ${a.excerpt}`, a.summary, a.points?.join(" ")),
   }));
 
   return [about, contact, ...projectDocs, ...writingDocs];

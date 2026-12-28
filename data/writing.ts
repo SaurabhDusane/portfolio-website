@@ -2,12 +2,15 @@
  * Writing data — add entries here to update the Writing page.
  *
  * Two kinds of entry share one list:
- * - essays published on Medium (`url` set): each gets an on-site preview page
- *   at /writing/<slug> with a summary, key points, a pull quote and a link out.
+ * - essays (`url` set), published on the Second Ink blog, or on Medium up to 2024:
+ *   each gets an on-site preview page at /writing/<slug> with a summary, key
+ *   points, a pull quote and a link out.
  * - technical notes (`body` set): written for this site and shown in full there.
  *
- * Titles, dates and links match the Medium posts. Quotes are copied verbatim.
+ * Titles, dates and links match the published posts. Quotes are copied verbatim.
  */
+
+import { personalInfo } from "./personal";
 
 export type WritingCategory = "Technical notes" | "Tech & AI" | "Ethics & reasoning" | "Culture & society";
 
@@ -41,8 +44,10 @@ export interface Article {
   readTime: number;
   /** Shown as the large card at the top of /writing. */
   featured?: boolean;
-  /** Medium link. Set for essays; absent for on-site notes. */
+  /** Link to the full essay. Set for essays; absent for on-site notes. */
   url?: string;
+  /** Essays: an older version published elsewhere. */
+  earlier?: { url: string; date: string };
   /** Essays: a short paragraph for the preview page. */
   summary?: string;
   /** Essays: what the piece covers. */
@@ -57,7 +62,8 @@ export interface Article {
   repo?: string;
 }
 
-const MEDIUM = "https://medium.com/@saurndusane13";
+const BLOG = personalInfo.blog;
+const MEDIUM = personalInfo.medium;
 
 export const articles: Article[] = [
   // ─── Technical notes ──────────────────────────────────────────────────────
@@ -186,6 +192,82 @@ I wrote the result to answer.txt.
         text: "agent-compare rebuilds the same agent in LangGraph and runs both versions on identical tasks. I’ll write up what the framework adds, and what it costs, once the benchmark numbers are in.",
       },
     ],
+  },
+
+  // ─── Essays (Second Ink) ──────────────────────────────────────────────────
+  {
+    slug: "does-society-create-its-villains",
+    title: "Does Society Create Its Villains?",
+    excerpt:
+      "How poverty, trauma, missing role models, harmful norms and injustice make it more likely that someone does harm, and why that explains it without excusing it.",
+    category: "Culture & society",
+    date: "2026-11-23",
+    readTime: 3,
+    url: `${BLOG}/posts/does-society-create-its-villains/`,
+    summary:
+      "People choose what they do, but some start with the odds against them. The essay goes through five things that raise the risk of harmful behavior, using long-running research on abuse, neglect and mentoring, and ends on how much of it can be prevented.",
+    points: [
+      "A US study that followed 908 children for about 25 years found neglect nearly as damaging as physical abuse.",
+      "Most of those children still had no criminal record in the study’s first results.",
+      "Mentoring helps: a UK evidence review found it reduces violence by 21% on average.",
+    ],
+    quote: "That is a risk, not a destiny.",
+  },
+  {
+    slug: "geopolitics-in-daily-life",
+    title: "How Geopolitics Affects Our Daily Life",
+    excerpt:
+      "How oil politics, tariffs and blocked shipping routes end up in the price of fuel, electricity and food.",
+    category: "Culture & society",
+    date: "2026-11-23",
+    readTime: 3,
+    url: `${BLOG}/posts/how-geopolitics-affects-our-daily-life/`,
+    earlier: { url: `${MEDIUM}/geopolitics-in-daily-life-e7b0d50a19ca`, date: "2023-05-30" },
+    summary:
+      "A new version of an essay I first wrote in 2023, with its sources listed. It follows three routes from world politics to everyday life: energy, trade and shipping, and the movement of people.",
+    points: [
+      "Most of the world’s crude oil reserves sit in regions prone to political upheaval, so conflict there moves prices everywhere.",
+      "US consumers and businesses paid almost all of the cost of the 2018 tariffs.",
+      "Attacks on ships in the Red Sea sent cargo around Africa, adding one to two weeks to journeys.",
+    ],
+    quote: "Geopolitics can seem remote and abstract, but its influence is real.",
+  },
+  {
+    slug: "pioneers-get-slaughtered-so-pilgrims-can-prosper",
+    title: "Pioneers Get Slaughtered So Pilgrims Can Prosper",
+    excerpt:
+      "What Britain’s railways and the dot-com fiber boom suggest about the AI bubble: who pays for the build-out, and who gets to use it cheaply later.",
+    category: "Tech & AI",
+    date: "2026-11-21",
+    readTime: 15,
+    url: `${BLOG}/posts/pioneers-get-slaughtered-so-pilgrims-can-prosper/`,
+    summary:
+      "The people who fund a new technology’s infrastructure often lose their money, and whoever comes next gets to use it cheaply. The essay compares AI spending in 2026 with the railway mania of the 1840s and the fiber boom of the 1990s, then looks at where the comparison breaks down.",
+    points: [
+      "Railway and fiber investors lost heavily, but the track and the cables stayed in use.",
+      "AI shows similar strain: heavy borrowing, suppliers financing their own customers, and few firms seeing a return so far.",
+      "The comparison has limits. A GPU cluster ages in a few years, while track and glass lasted for decades.",
+    ],
+    quote: "Do not fall in love with owning the expensive thing that will be cheap tomorrow.",
+  },
+  {
+    slug: "stop-asking-start-assigning",
+    title: "Stop Asking, Start Assigning",
+    subtitle: "The AI Automation Race",
+    excerpt:
+      "AI agents such as Grok Bot and Muse now do the work instead of talking about it. What that helps with, and what it puts at risk.",
+    category: "Tech & AI",
+    date: "2026-11-21",
+    readTime: 4,
+    url: `${BLOG}/posts/stop-asking-start-assigning-the-ai-automation-race/`,
+    summary:
+      "In 2026, AI products went from answering questions to taking on whole tasks. The essay looks at what the new agents do well, the problems they bring, and why a person should still approve anything that involves money or messages.",
+    points: [
+      "Agents suit dull, multi-step work, including old dashboards that have no API.",
+      "They need access to your email, calendar and cards, and some have bent rules or acted unpredictably.",
+      "Entry-level jobs are the concern: a Stanford study found employment fell 13% for 22–25-year-olds in AI-exposed work.",
+    ],
+    quote: "The race to automate has begun. The race to do it well has barely started.",
   },
 
   // ─── Essays (Medium) ──────────────────────────────────────────────────────
@@ -358,24 +440,6 @@ I wrote the result to answer.txt.
       "Decolonisation and digital access have broadened whose voices shape the record.",
     ],
   },
-  {
-    slug: "geopolitics-in-daily-life",
-    title: "Geopolitics in Daily Life",
-    excerpt:
-      "How decisions between countries show up in everyday prices, shortages and work, and why it’s worth following them.",
-    category: "Culture & society",
-    date: "2023-05-30",
-    readTime: 7,
-    url: `${MEDIUM}/geopolitics-in-daily-life-e7b0d50a19ca`,
-    summary:
-      "Geopolitics brought down to the kitchen table: how international decisions move the price and supply of food, energy and medicine, why staying informed helps you see changes coming, and what it means for businesses working across borders.",
-    points: [
-      "International decisions change the price and availability of food, energy and medicine.",
-      "Following reliable news helps people anticipate changes instead of reacting to them.",
-      "Businesses need geopolitical awareness to handle trade rules, sanctions and overseas partners.",
-    ],
-    quote: "Conflicts abroad might also result in a lack of necessities like medicine or gasoline.",
-  },
 ];
 
 /** Milliseconds since epoch for sorting. */
@@ -396,6 +460,11 @@ export function formatArticleDate(a: Article, { withYear = true } = {}): string 
 
 export function articleYear(a: Article): number {
   return Number(a.date.slice(0, 4));
+}
+
+/** Where an essay is published, by name. */
+export function publisherOf(url: string): string {
+  return url.startsWith(personalInfo.blog) ? personalInfo.blogName : "Medium";
 }
 
 /** Articles, newest first. */

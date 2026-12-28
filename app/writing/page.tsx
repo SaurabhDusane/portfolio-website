@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { articlesByDate } from "@/data";
+import { articlesByDate, personalInfo } from "@/data";
 import { Rss } from "lucide-react";
 import WritingList from "./WritingList";
 
@@ -15,8 +15,16 @@ export default function WritingPage() {
     <div className="page">
       <h1 className="t-h1">Writing</h1>
       <p className="t-body mt-3 max-w-[600px]">
-        Technical notes on what I’m building, and essays on technology, ethics, and culture. The essays are
-        published on Medium; each one has a short summary here first.
+        Technical notes on what I’m building, and essays on technology, ethics, and culture. New essays go
+        up on my blog,{" "}
+        <a href={personalInfo.blog} target="_blank" rel="noopener noreferrer" className="link">
+          {personalInfo.blogName}
+        </a>
+        ; the ones up to 2024 are on{" "}
+        <a href={personalInfo.medium} target="_blank" rel="noopener noreferrer" className="link">
+          Medium
+        </a>
+        . Each essay has a short summary here first.
       </p>
       <p className="t-small mt-3">
         <a href="/feed.xml" className="link inline-flex items-center gap-1.5">
